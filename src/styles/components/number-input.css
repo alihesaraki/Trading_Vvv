@@ -1,0 +1,15 @@
+@layer components {
+
+/* Number fields are typed into: the native spin buttons are removed everywhere (see ui/number-typing-only.js for wheel and arrow keys). */
+input[type=number] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+}

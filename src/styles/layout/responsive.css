@@ -1,0 +1,35 @@
+@layer layout {
+  /* 10. Responsive --------------------------------------------------------- */
+  /* Touch devices have no hover state, so expose row actions instead of hiding them behind an unavailable gesture. */
+  @media (hover: none) {
+    .fl { opacity: .55; }
+  }
+
+  .olb.olb-level { background: #787B86; }
+
+  /* Update 4: one-click watchlist collapse/restore. On phones, give the chart
+     the full viewport when the lower watchlist panel is collapsed. */
+  /* Update 7: the watchlist toggle now lives in the header (see #bar .hd-btn). */
+
+  /* Timeframe picker button: phones only (laptop keeps the full timeframe strip). */
+  #btnTf, #tfmenu { display: none; }
+  
+  /* Hide like TradingView: the panel slides shut (width -> 0) instead of vanishing; contents stay mounted. */
+  @media (min-width: 744px) and (pointer: fine), (min-width: 744px) and (min-height: 501px) {
+    /* The handle sits 3px outside the panel; overflow:hidden would clip it, so keep it inside. */
+    #rs { inset-inline-start: 0; }
+    #side { overflow: hidden; }
+    body.watchlist-hidden #side { 
+      /* !important: a manually dragged width is an inline style and would otherwise keep the hidden panel open. */
+      inline-size: 0 !important;
+      min-inline-size: 0 !important;
+      border: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    
+    /* BUG FIX 10: Prevent horizontal overflow from absolutely positioned elements */
+    body { overflow-x: hidden; }
+  }
+}
+

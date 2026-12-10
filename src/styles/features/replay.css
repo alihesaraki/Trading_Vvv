@@ -1,0 +1,211 @@
+@layer components {
+
+/* 11. Bar Replay ----------------------------------------------------------- */
+:root {
+    /* Z-index values migrated to global tokens (--z-replay-*) in base/tokens.css */
+    --rp-z-dim: var(--z-replay-dim);
+    --rp-z-cut: var(--z-replay-cut);
+    --rp-z-bar: var(--z-replay-bar);
+    --rp-z-toast: var(--z-replay-toast);
+    --rp-z-date: var(--z-replay-date);
+    --rp-bar-bg: #141b27;
+    --rp-field-bg: #222d40;
+    --rp-field-tx: #e7efff;
+    --rp-focus: #9cbcff;
+    --rp-cut: #d1d4dc;
+    --rp-dim: rgba(9, 16, 28, .6);
+    --rp-target: 28px;                /* control size; 44px on touch screens (see the end of the file) */
+}
+
+/* Replay "on" state, shared by the top-bar button and the bar's buttons */
+#btnReplay.on,
+#rpBar button.on { color: var(--acc-tx); background: var(--acc-bg); }
+
+#btnReplay {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1-5);
+    color: var(--tx);
+}
+#btnReplay svg { flex: none; }
+
+/* The replay controls float above the chart rather than taking layout space, so replay does not resize the plot. */
+#rpBar {
+    position: absolute;
+    z-index: var(--rp-z-bar);
+    inset-block-end: 40px;
+    inset-inline-start: 50%;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-0-5);
+    max-inline-size: calc(100% - var(--sp-4));
+    inline-size: max-content;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: var(--sp-1);
+    transform: translateX(-50%);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-lg);
+    background: var(--rp-bar-bg);
+    box-shadow: 0 6px 20px #0006;
+    color-scheme: dark;
+    white-space: nowrap;
+    user-select: none;
+}
+#rpBar :focus-visible,
+#rpDate :focus-visible { outline: 2px solid var(--rp-focus); outline-offset: -2px; }
+#rpGrip {
+    display: grid;
+    place-items: center;
+    inline-size: 14px;
+    block-size: var(--rp-target);
+    color: var(--ico);                /* the muted text colour is too faint for a control */
+    border-radius: var(--r-sm);
+    cursor: grab;
+    touch-action: none;
+}
+#rpGrip:hover { color: var(--tx); }
+#rpBar button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-1-5);
+    min-inline-size: 30px;
+    block-size: var(--rp-target);
+    padding: 0 var(--sp-2);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--tx);
+    font-weight: 500;
+    cursor: pointer;
+}
+#rpBar button:hover:not(:disabled) { background: var(--pn-hover); }
+#rpBar button:disabled { opacity: .4; cursor: default; }
+#rpBar button svg { fill: currentColor; }
+#rpPlay svg, #rpStep svg { inline-size: 16px; block-size: 16px; }
+#rpSel svg:first-child, #rpExit svg { fill: none; }
+.rp-sep { inline-size: 1px; block-size: 18px; margin: 0 var(--sp-0-75); background: var(--bd-strong); }
+#rpSpeed {
+    align-self: stretch; min-block-size: var(--rp-target); border: 0; border-radius: 5px; padding-inline: var(--sp-1-25);
+    background: var(--rp-field-bg); color: var(--rp-field-tx);
+    font: inherit; font-size: .8125rem; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+#rpSpeed:hover { background: color-mix(in srgb, var(--rp-field-bg) 85%, #fff); }
+
+/* While a start bar is being picked the whole chart shows a crosshair, except the replay controls and the reset button. */
+#cw.rp-pick,
+#cw.rp-pick :not(#rpBar, #rpBar *, #jumpNow) { cursor: crosshair; }
+
+/* The dim layer marks the unrevealed future without intercepting clicks used to choose the cut position. */
+#rpDim {
+    position: absolute;
+    z-index: var(--rp-z-dim);
+    inset-block-start: 0;
+    background: var(--rp-dim);
+    pointer-events: none;
+}
+#rpCut {
+    --rp-cut-icon: 18px;              /* the size of the scissors icon in the markup */
+    position: absolute;
+    z-index: var(--rp-z-cut);
+    inset-block-start: 0;
+    inline-size: 0;
+    border-inline-start: 1px dashed var(--rp-cut);
+    pointer-events: none;
+}
+#rpCut svg {
+    position: absolute;
+    inset-block-start: var(--y, 50%);
+    inset-inline-start: calc(var(--rp-cut-icon) / -2);
+    inline-size: var(--rp-cut-icon);
+    block-size: var(--rp-cut-icon);
+    margin-block-start: calc(var(--rp-cut-icon) * -1.45);   /* the icon sits just above the pointer */
+    padding: 1px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--pn);
+    color: var(--rp-cut);
+}
+
+/* inline-size: max-content, or the text wraps at half the chart width (the box starts at inset-inline-start: 50%). Never blocks the clicks that pick the cut. */
+#rpToast {
+    position: absolute;
+    z-index: var(--rp-z-toast);
+    inset-block-start: 52px;
+    inset-inline-start: 50%;
+    inline-size: max-content;
+    max-inline-size: calc(100% - 24px);
+    padding: var(--sp-2) var(--sp-3);
+    transform: translateX(-50%);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-md);
+    background: var(--pn);
+    box-shadow: var(--shadow);
+    font-size: 0.75rem;
+    pointer-events: none;
+}
+
+/* Date selection is viewport-fixed because replay can be opened from any chart pane or scroll position. */
+#rpDate {
+    position: fixed;
+    z-index: var(--rp-z-date);
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: min(280px, calc(100vw - 24px - var(--safe-left, 0px) - var(--safe-right, 0px)));
+    padding: var(--sp-3);
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-lg);
+    background: var(--pn);
+    box-shadow: var(--shadow);
+}
+#rpDate .rp-dh { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); }
+#rpDate .rp-dh-ico { display: inline-flex; color: var(--ico); }
+#rpDate .rp-dh button,
+#rpDateGo {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; cursor: pointer;
+    transition: background var(--dur-fast), color var(--dur-fast);
+}
+#rpDate .rp-dh button { min-inline-size: 32px; block-size: 32px; padding: 0; border-radius: var(--r-sm); background: none; color: var(--mu); }
+#rpDate .rp-dh button:hover { background: var(--pn-hover); color: var(--tx); }
+#rpDate .rp-field { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-1-5) 0; color: var(--ico); }
+#rpDate .rp-field svg { flex: none; }
+#rpDate input {
+    flex: 1;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--sp-1-25) var(--sp-1-5);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    color: var(--tx);
+    color-scheme: dark;
+}
+#rpDate input:hover { border-color: var(--mu); }
+#rpDate input:focus-visible { border-color: var(--acc-tx); outline-offset: 0; }
+#rpDate .rp-tz { display: flex; align-items: center; gap: var(--sp-1-5); margin: var(--sp-1-5) 0 var(--sp-2-5); color: var(--mu); font-size: 0.75rem; }
+#rpDate .rp-tz svg { flex: none; }
+#rpDateGo {
+    inline-size: 100%;
+    block-size: 34px;
+    border-radius: var(--r-sm);
+    background: var(--acc);
+    color: #fff;
+}
+#rpDateGo:hover { background: color-mix(in srgb, var(--acc) 88%, #000); }
+#rpDateGo:active { background: color-mix(in srgb, var(--acc) 76%, #000); }
+
+/* Touch screens: every control is 44px (the phone layout in ui/styles/mobile.css sets the same size). */
+@media (pointer: coarse) {
+    :root { --rp-target: 44px; }
+    #rpBar button { min-inline-size: 44px; }
+    #rpGrip { inline-size: 28px; }
+    #rpDate .rp-dh button { min-inline-size: 44px; block-size: 44px; }
+    #rpDate input { min-block-size: 44px; }
+    #rpDateGo { block-size: 44px; }
+}
+
+}

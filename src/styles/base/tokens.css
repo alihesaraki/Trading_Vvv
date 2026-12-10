@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Tview - TradingView-style dark theme
+   Sections: 1 Tokens  2 Base  3 Top bar  4 Chart overlays  5 Watchlist
+             6 Menus & popovers  7 Form controls  8 Color picker
+             9 Drawing tools  10 Responsive
+   ========================================================================== */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+/* Shared values are consumed by both desktop and mobile fragments; keep layout measurements here when JS also reads them. */
+
+/* Define cascade layers: Components override Layout, Utilities override Components */
+@layer base, layout, components, utilities;
+
+@layer base {
+  :root {
+    /* Z-index scale (hierarchical, bottom to top) */
+    /* Base layers: Chart internals and overlays */
+    --z-base: 1;
+    --z-base-top: 1;           /* Sticky headers, toggle buttons (inside containers) */
+    --z-overlay: 2;
+    --z-base-mid: 2;           /* General content layers, drawing SVG, indicator headers */
+    --z-separator: 4;
+    --z-chart-header: 5;
+    --z-axis-mask: 6;
+    --z-countdown: 7;
+    --z-overlay-badge: 8;
+    --z-base-high: 8;          /* Top navigation bar */
+    --z-skeleton: 40;
+    
+    /* UI layers: Dropdowns and menus */
+    --z-dropdown: 10;
+    --z-menu: 20;
+    --z-menu-hover: 30;
+    
+    /* Panel layers: Draggable panels and settings */
+    --z-panel: 100;
+    --z-panel-dropdown: 110;   /* Dropdowns/menus inside panels */
+    --z-panel-resize: 110;
+    --z-panel-controls: 120;   /* Chart overlays, symbol search */
+    --z-panel-drag: 120;
+    
+    /* Replay feature: Above drawing tools (14) and chart menus (20) */
+    --z-replay-dim: 5;         /* Dim overlay for future bars */
+    --z-replay-bar: 15;        /* Replay control bar */
+    --z-replay-cut: 18;        /* Cut line indicator */
+    --z-replay-toast: 21;      /* Toast messages */
+    --z-replay-date: 2100;     /* Date picker dialog */
+    
+    /* Modal layers: Dialogs and overlays */
+    --z-modal: 1000;
+    --z-modal-backdrop: 999;
+    
+    /* Critical layers: Confirmations and system alerts */
+    --z-confirm: 10000;
+    
+    /* Mobile-specific: Navigation overlay (highest on mobile) */
+    --z-mobile-nav: 2000;
+    
+    /* Legacy tokens for compatibility */
+    --z-tooltip: 300;
+    --z-notification: 400;
+
+    /* Color palette — FROZEN: do not modify any color values */
+    --bg: #131722;
+    --pn: #1e222d;
+    --pn-hover: #2a2e39;
+    --bd: #2a2e39;
+    --bd-strong: #363a45;
+    --tx: #d1d4dc;
+    --mu: #8a8e9b;
+    --acc-tx: #5b8cff;
+    --ico: #9598a1;
+    --acc: #2962ff;
+    --acc-bg: rgba(41, 98, 255, .16);
+    --up: #089981;
+    --dn: #f23645;
+    --ok: #4caf50;
+    --tx-strong: #fff;
+    --tx-soft: #aab3c5;
+    --acc-hover: #1e53e5;
+    --bg2: #1e222d;
+
+    /* Spacing scale (4px base grid with intermediate values) */
+    --sp-0: 0px;
+    --sp-0-5: 2px;
+    --sp-0-75: 3px;
+    --sp-1: 4px;
+    --sp-1-25: 5px;
+    --sp-1-5: 6px;
+    --sp-1-75: 7px;
+    --sp-2: 8px;
+    --sp-2-25: 9px;
+    --sp-2-5: 10px;
+    --sp-2-75: 11px;
+    --sp-3: 12px;
+    --sp-3-25: 13px;
+    --sp-3-5: 14px;
+    --sp-3-75: 15px;
+    --sp-4: 16px;
+    --sp-4-25: 17px;
+    --sp-4-5: 18px;
+    --sp-4-75: 19px;
+    --sp-5: 20px;
+    --sp-5-5: 22px;
+    --sp-6: 24px;
+    --sp-6-75: 27px;
+    --sp-7: 32px;
+    --sp-7-25: 29px;
+    --sp-7-5: 30px;
+    --sp-8: 40px;
+    --sp-9: 48px;
+    --sp-10: 64px;
+    --sp-12: 48px;      /* Alias for --sp-9 (box-shadow blur radius) */
+    --sp-14: 56px;
+    --sp-16: 64px;      /* Alias for --sp-10 (box-shadow spread) */
+
+    /* Border radius scale */
+    --r-xs: 3px;
+    --r-sm: 4px;
+    --panel-width-compact: 348px;
+    --panel-width-form: 560px;
+    --r-md: 6px;
+    --r-lg: 8px;
+    --r-xl: 12px;
+
+    /* Typography scale */
+    --font: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, Ubuntu, sans-serif;
+    --fs-xs: 0.75rem;    /* 12px */
+    --fs-sm: 0.8125rem;  /* 13px */
+    --fs-base: 0.875rem; /* 14px */
+    --fs-md: 1rem;       /* 16px */
+    --fs-lg: 1.125rem;   /* 18px */
+    --fs-xl: 1.25rem;    /* 20px */
+    --lh-tight: 1.2;
+    --lh-normal: 1.5;
+    --lh-relaxed: 1.75;
+
+    /* Shadows — FROZEN: do not modify */
+    --shadow: 0 4px 16px rgba(0, 0, 0, .5);
+
+    /* Layout measurements read by JS — DO NOT RENAME OR REMOVE */
+    --touch-target-min: 44px;
+    --dtb: 44px; /* drawing toolbar width; mobile and embedded panes may collapse it */
+    --tb-b: 0px; /* toolbar bottom offset */
+    
+    /* Safe area insets for notched devices */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+
+    /* Transition durations */
+    --dur-fast: 150ms;
+    --dur-base: 250ms;
+    --dur-slow: 350ms;
+
+    /* Easing functions */
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Breakpoints (mobile-first, aligned to 12 target viewports) */
+    --bp-xs: 360px;   /* Small mobile baseline */
+    --bp-sm: 480px;   /* Large mobile */
+    --bp-md: 744px;   /* Tablet portrait (iPad Mini) */
+    --bp-lg: 1024px;  /* Tablet landscape / Small laptop */
+    --bp-xl: 1280px;  /* Desktop */
+    --bp-2xl: 1920px; /* Full HD */
+  }
+}

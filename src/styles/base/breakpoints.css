@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Responsive Breakpoints — Unified mobile-first system
+   Covers 12 target viewports with standardized breakpoints
+   ========================================================================== */
+
+/* Target Viewports:
+   1. 360×800   — Small Mobile (xs)
+   2. 390×844   — iPhone Standard (xs)
+   3. 412×915   — Samsung Galaxy (xs-sm)
+   4. 440×956   — Large iPhone (xs-sm)
+   5. 480×960   — Large Mobile (sm)
+   6. 744×1133  — iPad Mini (md)
+   7. 768×1024  — iPad (md)
+   8. 834×1194  — iPad Pro 11 (md-lg)
+   9. 1032×1376 — iPad Pro 13 (lg)
+   10. 1280×800  — Small Laptop (xl)
+   11. 1440×900  — Desktop (xl)
+   12. 1920×1080 — Full HD (2xl)
+
+   Mobile-first approach: Base styles target smallest viewport (360px),
+   progressively enhance for larger screens.
+
+   Breakpoint Strategy:
+   - xs (360px): Base mobile styles
+   - sm (480px): Large mobile enhancements
+   - md (744px): Tablet portrait
+   - lg (1024px): Tablet landscape / small laptop
+   - xl (1280px): Desktop
+   - 2xl (1920px): Full HD desktop
+*/
+
+@layer base {
+
+/* Breakpoint: Small Mobile and up (480px+) -------------------------------- */
+/* Target: Large mobile devices (480×960) */
+@media (min-width: 480px) {
+  :root {
+    /* Enhance touch targets on larger mobiles */
+    --dtb: 48px;
+  }
+}
+
+/* Breakpoint: Tablet and up (744px+) -------------------------------------- */
+/* Target: iPad Mini (744×1133), iPad (768×1024) */
+@media (min-width: 744px) {
+  :root {
+    /* Tablet-specific adjustments */
+    --dtb: 52px;
+  }
+}
+
+/* Breakpoint: Large Tablet / Small Laptop (1024px+) ----------------------- */
+/* Target: iPad Pro 13 (1032×1376), Small Laptop (1280×800) */
+@media (min-width: 1024px) and (pointer: fine) {
+  :root {
+    /* Desktop-class interface */
+    --dtb: 44px; /* Can reduce from touch-first sizing */
+  }
+}
+
+/* Breakpoint: Desktop (1280px+) ------------------------------------------- */
+/* Target: Desktop (1440×900) */
+@media (min-width: 1280px) {
+  :root {
+    /* Full desktop experience */
+  }
+}
+
+/* Breakpoint: Full HD (1920px+) ------------------------------------------- */
+/* Target: Full HD Desktop (1920×1080) */
+@media (min-width: 1920px) {
+  :root {
+    /* High-resolution desktop enhancements */
+  }
+}
+
+/* Interaction-based queries ----------------------------------------------- */
+
+/* Touch devices: Optimize for touch input */
+@media (pointer: coarse) {
+  :root {
+    /* Ensure minimum 44px touch targets on all touch devices */
+    --ctl-min: var(--touch-target-min);
+  }
+}
+
+/* Mouse/trackpad devices: Fine pointer interactions */
+@media (pointer: fine) {
+  :root {
+    /* Can use smaller targets with precise pointing */
+  }
+}
+
+/* Hover capability detection */
+@media (hover: hover) {
+  /* Device supports hover states (desktop, laptops with mouse) */
+}
+
+@media (hover: none) {
+  /* Device does not support hover (touch-only devices) */
+}
+
+/* Accessibility: Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  /* All transitions and animations should respect this in their own layers */
+}
+
+/* Orientation-based adjustments ------------------------------------------- */
+
+/* Landscape orientation on small screens (mobiles in landscape) */
+@media (max-width: 743px) and (max-height: 500px) and (orientation: landscape) {
+  :root {
+    /* Compact vertical spacing for landscape mobile */
+  }
+}
+
+/* Legacy breakpoint compatibility ----------------------------------------- */
+/* Maintain backward compatibility with existing 743px breakpoint
+   Synchronized with tablet breakpoint (744px) */
+
+@media (max-width: 743px) {
+  /* Mobile portrait (legacy) */
+}
+
+@media (min-width: 744px) {
+  /* Tablet and desktop (legacy) */
+}
+
+} /* @layer base */

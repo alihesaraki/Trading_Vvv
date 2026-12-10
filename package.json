@@ -1,0 +1,40 @@
+{
+  "name": "tview-chart",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:watch": "node scripts/watch.mjs",
+    "build": "node scripts/build.mjs",
+    "build:min": "node scripts/build-min.mjs",
+    "build:pages": "node scripts/build-min.mjs && node scripts/build-pages.mjs",
+    "check:integrity": "node scripts/check-integrity.mjs",
+    "check:syntax": "node --check dist/app.js && node --check scripts/build.mjs && node --check scripts/esm.mjs && node --check scripts/check-dist.mjs && node --check scripts/manifest.mjs && node --check scripts/build-min.mjs && node --check scripts/check-integrity.mjs && node --check scripts/test-select.mjs && node --check scripts/test-selection.mjs && node --check scripts/test-registry.mjs && node --check scripts/build-pages.mjs",
+    "test": "node --test --test-reporter=spec \"src/**/*.test.mjs\" \"tests/**/*.test.mjs\"",
+    "test:unit": "node --test --test-reporter=spec \"src/**/*.test.mjs\"",
+    "test:integration": "node --test --test-reporter=spec \"tests/integration/*.test.mjs\"",
+    "test:file": "node --test --test-reporter=spec",
+    "test:module": "node scripts/test-select.mjs --module",
+    "test:changed": "node scripts/test-select.mjs",
+    "test:plan": "node scripts/test-select.mjs --print",
+    "test:watch": "node --watch --watch-path=src --watch-path=tests scripts/test-select.mjs",
+    "test:registry": "node scripts/test-registry.mjs --check",
+    "test:registry:write": "node scripts/test-registry.mjs --write",
+    "test:alerts": "npm run build && node --test src/alerts/*.test.mjs tests/e2e/local-alert-db.test.cjs && node tests/e2e/smoke.e2e.cjs --alerts",
+    "test:e2e": "npm run test:e2e:smoke",
+    "perf:assets": "node scripts/perf-assets.mjs",
+    "build:ci": "node scripts/build.mjs",
+    "test:e2e:smoke": "node tests/e2e/smoke.e2e.cjs",
+    "test:e2e:rendering": "node tests/e2e/rendering.e2e.cjs",
+    "lint": "eslint -c config/eslint.config.mjs .",
+    "check:dist": "node scripts/build.mjs && node scripts/check-dist.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.14.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

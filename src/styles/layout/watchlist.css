@@ -1,0 +1,562 @@
+@layer layout {
+  /* 5. Watchlist ------------------------------------------------------------- */
+  #side {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    /* default: about 21% of the window, 300px minimum (wide enough for three equal columns); a dragged width overrides it */
+    width: clamp(300px, 21vw, 70vw);
+    min-width: 0;
+    border-inline-start: 1px solid var(--bd);
+    background: var(--bg);
+  }
+
+  #hd {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    block-size: var(--bar-h, 38px);
+    box-sizing: border-box;
+    padding: 0 var(--sp-3);
+    border-bottom: 1px solid var(--bd);
+    font-size: clamp(0.75rem, 2vw, 0.875rem);
+    font-weight: 700;
+  }
+
+  #flt {
+    display: flex;
+    flex: none;
+    gap: var(--sp-1);
+    margin-inline-end: auto;
+  }
+
+  #flt button {
+    display: grid;
+    place-items: center;
+    min-width: 32px;
+    min-height: 32px;
+    padding: clamp(4px, 1vw, 8px) clamp(8px, 1.5vw, 12px);
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--mu);
+    font-size: clamp(0.625rem, 1.5vw, 0.75rem);
+  }
+
+  @media (pointer: coarse) or (max-height: 500px) {
+    #flt button {
+      min-width: 40px;
+      min-height: 40px;
+    }
+  }
+
+  #flt button:hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+  }
+
+  #flt button.on {
+    border-color: var(--acc);
+    background: var(--acc-bg);
+    color: var(--tx);
+  }
+
+  #flt .g {
+    color: var(--up);
+  }
+
+  #flt .r {
+    color: var(--dn);
+  }
+
+
+  /* One gutter and one Last-column offset for every size, header and rows alike. */
+  :root {
+    --wl-col-gap: var(--sp-2);
+    --last-value-offset: 0px;
+    --wl-logo-w: 16px; /* the coin logo is its own column, like the flag */
+    --wl-flag-w: 14px; /* exactly the flag glyph: the flag column takes no more than that */
+  }
+
+  /* Column header + rows share one grid so the columns always line up */
+  #cols,
+  .row {
+    display: grid;
+    grid-template-columns: var(--wl-flag-w) var(--wl-logo-w) minmax(0, var(--c1, 1fr)) minmax(0, var(--c2, 1fr)) minmax(0, var(--c3, 1fr));
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    gap: var(--wl-col-gap);
+    padding: 0 var(--sp-3);
+    text-align: center;
+  }
+
+  #cols {
+    flex: none;
+    height: clamp(28px, 6vh, 32px);
+    padding-inline-end: calc(var(--sp-3) + var(--sbw, 0px));
+    border-bottom: 1px solid var(--bd);
+    color: var(--mu);
+    font-size: clamp(0.625rem, 1.5vw, 0.75rem);
+    user-select: none;
+  }
+
+  @media (pointer: coarse) or (max-height: 500px) {
+    #cols {
+      height: clamp(36px, 8vh, 44px);
+    }
+  }
+
+  #cols span {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: flex;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  #cols span:hover {
+    color: var(--tx);
+  }
+
+  /* sort arrow takes no width, so the label itself stays exactly centered */
+  #cols [data-k]::after {
+    content: "▾";
+    width: 0;
+    margin-inline-start: var(--sp-1);
+    overflow: visible;
+    color: var(--acc);
+  }
+
+  /* Only the column the list is currently sorted by shows an arrow (the .a class is set in sections.js). */
+  #cols [data-k]:not(.a)::after { content: none; }
+  #cols .a.asc::after {
+    content: "▴";
+  }
+
+  #list {
+    position: relative;
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--bd-strong) transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* `#sp` is the full virtual-scroll spacer; `#in` is the translated window of rendered rows inside it. */
+  #sp {
+    position: relative;
+  }
+
+  #in {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+  }
+
+  #msg {
+    padding: var(--sp-5);
+    color: var(--mu);
+    text-align: center;
+  }
+
+  /* Desktop rows are 36px; touch layouts raise the minimum to 52px, matching the responsive JS ROW value used for virtual scrolling. */
+  .row {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    height: clamp(36px, 8vh, 48px);
+    margin: 0;
+    border-bottom: 1px solid var(--bd);
+    border-radius: 0; /* a rounded row curves the end of its bottom divider */
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (pointer: coarse) or (max-height: 500px) {
+    .row {
+      height: clamp(44px, 10vh, 52px);
+    }
+  }
+
+  .row:hover {
+    background: var(--pn);
+  }
+
+  .row.act {
+    background: var(--pn-hover);
+    box-shadow: inset 2px 0 0 var(--acc);
+  }
+
+  .row.dim {
+    opacity: .35;
+  }
+
+  .row .p,
+  .row .c {
+    min-width: 0;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .p.up,
+  .c.g {
+    color: var(--up);
+  }
+
+  .p.dn,
+  .c.r {
+    color: var(--dn);
+  }
+
+  .nm {
+    overflow: hidden;
+    font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+    font-weight: 700;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Symbol cell: coin mark and name on one stable baseline. */
+  .row button.nm {
+    display: flex;
+    align-items: center;
+    justify-self: stretch;
+    gap: var(--sp-1);
+    min-width: 0;
+    text-align: start;
+  }
+  .row .nm .coin-badge {
+    flex: none;
+    width: clamp(16px, 3vw, 20px);
+    height: clamp(16px, 3vw, 20px);
+  }
+  .row .nm .coin-label { min-width: 0; }
+
+  /* Flag button */
+  .fl {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(14px, 4vw, 20px);
+    min-width: 32px;
+    min-height: 32px;
+    height: clamp(24px, 6vh, 32px);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #4a4f60;
+    opacity: 0;
+  }
+
+  @media (pointer: coarse) or (max-height: 500px) {
+    .fl {
+      min-width: 40px;
+      min-height: 40px;
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  .fl svg {
+    display: block;
+  }
+
+  .row:hover .fl {
+    opacity: 1;
+  }
+
+  .fl:hover {
+    color: var(--ico);
+  }
+
+  .fl.g,
+  .fl.r {
+    opacity: 1;
+  }
+
+  .fl.g {
+    color: var(--up);
+  }
+
+  .fl.r {
+    color: var(--dn);
+  }
+
+
+  /* Flag picker popup: small floating pill that offers only the choices that change something. */
+  #flpick {
+    position: fixed;
+    z-index: var(--z-dropdown);
+    display: flex;
+    gap: var(--sp-1);
+    padding: var(--sp-1);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-lg);
+    background: var(--pn);
+    box-shadow: var(--shadow);
+    animation: flpick-in var(--dur-fast) var(--ease-out);
+  }
+
+  #flpick .sw {
+    display: grid;
+    place-items: center;
+    width: clamp(30px, 6vw, 40px);
+    height: clamp(30px, 6vw, 40px);
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--ico);
+    cursor: pointer;
+    transition: background-color var(--dur-fast), color var(--dur-fast);
+  }
+
+  @media (pointer: coarse) or (max-height: 500px) {
+    #flpick .sw {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  #flpick .sw svg {
+    width: clamp(14px, 2vw, 16px);
+    height: clamp(14px, 2vw, 16px);
+  }
+
+  #flpick .sw:hover,
+  #flpick .sw:focus-visible {
+    background: var(--pn-hover);
+    outline: 0;
+  }
+
+  #flpick .sw:focus-visible {
+    box-shadow: 0 0 0 2px var(--acc);
+  }
+
+  #flpick .sw.g {
+    color: var(--up);
+  }
+
+  #flpick .sw.r {
+    color: var(--dn);
+  }
+
+  #flpick .sw.none:hover {
+    color: var(--tx);
+  }
+
+  @keyframes flpick-in {
+    from { opacity: 0; transform: translateY(-3px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #flpick { animation: none; }
+  }
+
+  /* Section header: collapse arrow at the far left, name left, count at far right. */
+  .row.sec { display:flex; align-items:center; gap:var(--sp-2); background:var(--pn); color:var(--mu); font-size: clamp(0.625rem, 1.5vw, 0.6875rem); font-weight:650; letter-spacing:.035em; text-align:start; text-transform:uppercase; cursor:grab; }
+  .row.sec:hover { background:var(--pn-hover); color:var(--tx); }
+  .row.sec { border-bottom: 0; }
+  .sec .sc { flex:none; width:clamp(12px, 2vw, 16px); min-height:32px; order:0; cursor:pointer; text-align:start; user-select:none; display:grid; place-items:center; }
+
+  @media (pointer: coarse) or (max-height: 500px) {
+    .sec .sc {
+      min-height: 40px;
+    }
+  }
+  .sec .sn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; order:1; }
+  .sec .sk { flex:none; margin-inline-start:auto; font-size: 0.6875rem; font-weight:600; opacity:.65; order:2; }
+  .sni { flex:1; min-width:0; letter-spacing:0; text-transform:none; font-size: clamp(0.625rem, 1.5vw, 0.6875rem); }
+
+  /* Drag & drop reordering */
+  .row.gh {
+    position: fixed;
+    inset-block-start: 0;
+    z-index: var(--z-panel-dropdown);
+    margin: 0;
+    border: 1px solid var(--acc);
+    background: var(--pn-hover);
+    box-shadow: var(--shadow);
+    opacity: .96;
+    pointer-events: none;
+  }
+
+  #dl {
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline: var(--sp-1);
+    z-index: var(--z-dropdown);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--acc);
+    box-shadow: 0 0 var(--sp-2) var(--acc);
+    pointer-events: none;
+  }
+
+  body.dnd,
+  body.dnd * {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  /* Resize handles: watchlist edge + column dividers */
+  #rs {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -3px;
+    z-index: var(--z-menu-hover);
+    width: 7px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  #rs:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+  #list .row { -webkit-user-select: none; user-select: none; }
+  #list .nm, #list .p, #list .c { cursor: inherit; }
+  #rs:hover,
+  body.drag #rs {
+    background: rgba(41, 98, 255, .35);
+  }
+
+  .gr {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -10px;
+    z-index: var(--z-base-mid);
+    width: var(--sp-3);
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .gr::after {
+    content: "";
+    position: absolute;
+    inset-block: var(--sp-2);
+    inset-inline-start: var(--sp-1);
+    width: 2px;
+    border-radius: 1px;
+    background: var(--bd-strong);
+    transition: background var(--dur-fast);
+  }
+
+  .gr:hover::after,
+  .gr.on::after {
+    background: var(--acc);
+  }
+
+  body.crs,
+  body.crs * {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+
+  /* Keyboard focus ring for rows (rows are focusable: role=button, tabindex=0) */
+  .row button.nm { background: transparent; border: 0; padding: 0; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+  .row button.nm:focus-visible,
+  .row:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: -2px;
+  }
+
+  /* Minimal watchlist toggle: subtle at rest, soft neon accent on hover/focus. */
+  #side #btnWatch,
+  body > #btnWatch {
+    position: relative;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: clamp(32px, 6vw, 40px);
+    min-width: 40px;
+    height: clamp(32px, 6vw, 40px);
+    min-height: 40px;
+    margin: 0 0 0 3px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--mu);
+    cursor: pointer;
+    transition: color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast);
+  }
+
+  @media (pointer: coarse) or (max-height: 500px) {
+    #side #btnWatch,
+    body > #btnWatch {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+  #side #btnWatch:hover,
+  body > #btnWatch:hover {
+    color: var(--tx);
+    background: var(--pn-hover);
+    border-color: var(--bd-strong);
+  }
+  #side #btnWatch:focus-visible,
+  body > #btnWatch:focus-visible {
+    outline: 1px solid rgba(112, 157, 255, .8);
+    outline-offset: 2px;
+    box-shadow: 0 0 var(--sp-3) rgba(76, 130, 255, .22);
+  }
+  #btnWatch svg { transform: scaleX(-1); }
+  #btnWatch[aria-expanded="false"] svg { transform: none; }
+  /* When the panel is collapsed, only detach the same control from the hidden
+     panel. Keep its exact header dimensions, icon, resting state and hover style. */
+  body.watchlist-hidden > #btnWatch {
+    position: fixed;
+    z-index: var(--z-dropdown);
+    inset-block-start: 3px; /* centered in the 38px top header */
+    inset-inline-end: var(--sp-3); /* same inset as #hd padding */
+    margin: 0;
+  }
+
+  /* Watchlist controls live together in its own header. */
+  #hd { gap: var(--sp-2); }
+  #searchWrap { position:relative; display:flex; flex:1 1 150px; min-width:0; max-width:220px; }
+  #searchWrap #q { flex:1 1 auto; width:100%; min-width:0; max-width:none; height:clamp(28px, 6vh, 36px); padding-inline-end:clamp(28px, 5vw, 36px); }
+  #clearSearch { position:absolute; inset-block-start:50%; inset-inline-end:var(--sp-1); display:grid; place-items:center; width:clamp(24px, 5vw, 32px); height:clamp(24px, 5vw, 32px); min-width:32px; min-height:32px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--mu); transform:translateY(-50%); cursor:pointer; }
+
+  @media (pointer: coarse) or (max-height: 500px) {
+    #clearSearch {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      min-height: 40px;
+    }
+  }
+  #clearSearch:hover { background:var(--pn-hover); color:var(--tx); }
+  #clearSearch[hidden] { display:none; }
+  @media(max-width:743px),(pointer:coarse)and (max-height:500px) {
+    #searchWrap { order:-1; flex:1 1 auto; width:auto; max-width:none; }
+    #searchWrap #q { height:clamp(40px, 8vh, 48px); padding-inline-start:clamp(40px, 8vw, 48px); padding-inline-end:clamp(34px, 6vw, 44px); border-radius:21px; background-color:var(--pn); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23787b86' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:clamp(10px, 2vw, 14px) center; background-size:clamp(16px, 3vw, 20px); font-size:clamp(0.875rem, 2vw, 1rem); }
+  }
+}
+
+/* Keep every watchlist cell inside the panel, even with long symbols or narrow custom widths. */
+@layer layout {
+  #side, #list, #sp, #in { min-width: 0; max-width: 100%; }
+  #cols > *, .row > * { min-width: 0; max-width: 100%; }
+  .row .nm, .row .p, .row .c { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .nm { display: flex; align-items: center; }
+}

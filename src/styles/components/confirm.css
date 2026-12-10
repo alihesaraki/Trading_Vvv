@@ -1,0 +1,30 @@
+@layer components {
+
+/* Custom confirmation dialog (ui/confirm-dialog.js) */
+.cf-back { position: fixed; inset: 0; z-index: var(--z-confirm); display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); }
+.cf-box { inline-size: clamp(260px, 90vw, 380px); max-inline-size: calc(100vw - clamp(8px, 2vw, 16px)); padding: clamp(12px, 2vw, 20px); border: 1px solid var(--bd); border-radius: var(--sp-3); background: var(--bg2); color: var(--tx); box-shadow: 0 var(--sp-4) var(--sp-9) rgba(0, 0, 0, .55); outline: 0; }
+.cf-title { margin-block-end: clamp(6px, 1.5vw, 8px); font-size: clamp(0.875rem, 2vw, 0.9375rem); font-weight: 600; color: #fff; }
+.cf-text { font-size: clamp(0.75rem, 1.5vw, 0.8125rem); line-height: 1.5; color: #aeb4c2; }
+.cf-row { display: flex; justify-content: flex-end; gap: clamp(6px, 1.5vw, 8px); margin-block-start: clamp(12px, 2vw, 16px); flex-wrap: wrap; }
+.cf-btn { block-size: clamp(32px, 6vh, 40px); padding-inline: clamp(12px, 2vw, 16px); border: 1px solid var(--bd); border-radius: var(--sp-2); background: var(--pn); color: var(--tx); font: inherit; font-size: clamp(0.75rem, 1.5vw, 0.8125rem); cursor: pointer; min-width: 60px; min-height: 32px; }
+@media (pointer: coarse) {
+    .cf-btn { min-width: 72px; min-height: 44px; }
+}
+.cf-btn:hover { background: var(--pn-hover); }
+.cf-btn:focus-visible { outline: 2px solid var(--acc-tx); outline-offset: 1px; }
+.cf-danger { border-color: transparent; background: var(--dn); color: #fff; }
+.cf-danger:hover { background: #d92d3b; }
+
+/* Desktop: small popover anchored to the button, no dimmed page */
+/* Desktop dialogs can become compact anchored popovers; the mobile backdrop retains the centred modal layout. */
+.cf-pop { display: block; background: transparent; }
+.cf-pop-box { position: fixed; inline-size: clamp(240px, 90vw, 280px); padding: clamp(10px, 1.5vw, 12px) clamp(10px, 1.5vw, 14px); border-radius: var(--sp-2); box-shadow: 0 var(--sp-2) var(--sp-6) rgba(0, 0, 0, .5); }
+.cf-pop-box .cf-title { margin-block-end: clamp(4px, 1vw, 6px); font-size: clamp(0.75rem, 1.5vw, 0.8125rem); }
+.cf-pop-box .cf-text { font-size: clamp(0.7rem, 1.5vw, 0.75rem); }
+.cf-pop-box .cf-row { margin-block-start: clamp(8px, 1.5vw, 10px); }
+.cf-pop-box .cf-btn { block-size: clamp(28px, 5vh, 32px); padding-inline: clamp(8px, 1.5vw, 10px); font-size: clamp(0.7rem, 1.5vw, 0.75rem); min-width: 50px; min-height: 28px; }
+@media (pointer: coarse) {
+    .cf-pop-box .cf-btn { min-width: 60px; min-height: 40px; }
+}
+
+}

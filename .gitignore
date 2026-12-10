@@ -1,0 +1,11 @@
+node_modules/
+# Generated deployment output
+_pages/
+_site/
+.pages-stage-*/
+.site-stage-*/
+# Local secrets and settings; never commit
+.env
+.env.*
+*.log
+.DS_Store

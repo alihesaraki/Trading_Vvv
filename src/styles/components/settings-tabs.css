@@ -1,0 +1,29 @@
+@layer components {
+
+/* Shared settings navigation. Keep the chart sidebar on wide screens. */
+/* Normalize tab geometry across separate settings surfaces so each module keeps its own content, not its own navigation skin. */
+:is(.st-tabs, .dr-tabs, #iset .itabs, .al-dialog-tabs, #alertPanel .al-tabs) { gap: var(--sp-1); }
+:is(.st-tabs button, .dr-tabs button, #iset .itabs button, .al-dialog-tab, #alertPanel .al-tab) {
+    border: 0; border-radius: var(--sp-1); background: transparent; box-shadow: none;
+    padding-inline: 10px; color: var(--mu); font-size: var(--fs-xs); font-weight: 500; line-height: 1.3;
+}
+:is(.st-tabs button.on, .dr-tabs button.on, #iset .itabs button.on, .al-dialog-tab.on, #alertPanel .al-tab.selected) { color: var(--tx); background: var(--pn-hover); box-shadow: none; }
+:is(.dr-tabs button, #iset .itabs button, .al-dialog-tab, #alertPanel .al-tab)::after { display: none; }
+.scale-switch { display: inline-flex; padding: var(--sp-0-5); border: 1px solid var(--bd); border-radius: var(--sp-1-5); }
+.scale-switch label { position: relative; cursor: pointer; }
+.scale-switch input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+.scale-switch span { display: grid; place-items: center; min-inline-size: 42px; min-block-size: 28px; color: var(--mu); border-radius: var(--sp-1); }
+.scale-switch input:checked + span { color: var(--tx); background: var(--pn-hover); }
+.scale-switch input:focus-visible + span { outline: 2px solid var(--acc); }
+@media (max-width: 743px) {
+    :is(.dr-tabs, .al-dialog-tabs, #alertPanel .al-tabs) { flex-wrap: wrap; padding-inline: var(--sp-2); }
+    :is(.st-tabs button, .dr-tabs button, .al-dialog-tab, #alertPanel .al-tab) { min-block-size: 44px; padding-inline: var(--sp-2); }
+    .scale-switch span { min-block-size: 36px; }
+    #alertPanel .al-toolbar, #alertPanel .al-row-main { flex-wrap: wrap; block-size: auto; row-gap: var(--sp-1-5); }
+    #alertPanel .al-row-main .al-lvl { flex: 1 1 9rem; line-height: 1.45; }
+    #alertPanel :is(.al-status, .al-meta, .al-title) { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+    .al-create-field { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1-5); }
+    .al-create-field > * { min-inline-size: 0; max-inline-size: 100%; }
+}
+
+}

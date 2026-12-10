@@ -1,0 +1,247 @@
+@layer components {
+
+/* ==========================================================================
+   Indicator settings window (#iset): title bar, Inputs / Style / Alerts tabs,
+   one row per parameter, colour chip, reset footer.
+
+   Loaded after mobile.css, so the phone sizing at the end of this file wins
+   over the shared rules there. On phones the window is a floating, scrolling
+   dialog (position and size come from mobile.css). The shared colour palette
+   popover stays in color-picker.css (also used by candles and drawings).
+
+   Layout idea: label on the left, control on the right, a hairline between
+   rows. Booleans are switches, numbers are right-aligned tabular fields, and
+   a colour is a single chip showing the live colour, so a Style tab can be
+   scanned as a column of colours.
+   ========================================================================== */
+
+#iset {
+    --is-surface: #1b1f2b;
+    --is-field: #151924;
+    --is-line: #232734;
+    --is-row-height: clamp(36px, 8vh, 38px);
+    --is-touch-height: 44px;
+    --is-switch-off: #6b7080;
+    --is-control-width: clamp(100px, 20vw, 112px);
+    --is-head-height: clamp(44px, 8vh, 50px);
+    --is-alert-field-height: clamp(36px, 8vh, 38px);
+    --is-palette-width: clamp(240px, 60vw, 300px);
+
+    position: absolute; inset-block-start: clamp(32px, 6vh, 40px); inset-inline-start: clamp(40px, 8vw, 54px); z-index: var(--z-menu-hover);
+    display: flex; flex-direction: column;
+    inline-size: clamp(240px, 85vw, 380px);
+    max-block-size: min(70vh, 540px);
+    max-block-size: min(70dvh, 540px);
+    overflow: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: var(--bd-strong) transparent;
+    padding: 0;
+    border: 1px solid var(--bd-strong); border-radius: var(--r-xl);
+    background: var(--is-surface); color: var(--tx); color-scheme: dark;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .35);
+    font-size: clamp(0.75rem, 1.5vw, 0.8125rem); line-height: 1.4;
+}
+#iset[hidden] { display: none; }
+#iset button { cursor: pointer; }
+#iset button:focus-visible,
+#iset input:focus-visible,
+#iset select:focus-visible { outline: 2px solid var(--acc-tx); outline-offset: 1px; }
+
+/* Title bar (drag handle) ------------------------------------------------- */
+#iset .ih {
+    position: sticky; inset-block-start: 0; z-index: var(--z-base-mid); flex: none;
+    box-sizing: border-box; block-size: var(--is-head-height);
+    display: flex; align-items: center; justify-content: space-between; gap: clamp(8px, 1.5vw, 12px);
+    padding: 0 clamp(10px, 1.5vw, 12px) 0 clamp(12px, 2vw, 16px);
+    background: var(--is-surface);
+    cursor: grab; user-select: none; touch-action: none;
+}
+#iset .ih:active { cursor: grabbing; }
+#iset .ih b { min-inline-size: 0; overflow: hidden; color: var(--tx-strong); font-size: clamp(0.8125rem, 1.5vw, 0.9375rem); font-weight: 600; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+#iset .ih button {
+    inline-size: clamp(28px, 5vw, 32px); min-inline-size: 28px; block-size: clamp(28px, 5vw, 32px); min-block-size: 28px; padding: 0; flex: none;
+    border: 0; border-radius: var(--r-md); background: transparent; color: var(--ico); font-size: clamp(0.75rem, 1.5vw, 0.8125rem);
+    transition: background var(--dur-fast), color var(--dur-fast);
+}
+@media (pointer: coarse) {
+    #iset .ih button { min-width: 44px; min-height: 44px; }
+}
+#iset .ih button:hover { background: var(--pn-hover); color: var(--tx-strong); }
+
+/* Tabs -------------------------------------------------------------------- */
+#iset .itabs {
+    position: sticky; inset-block-start: var(--is-head-height); z-index: var(--z-base-mid); flex: none;
+    display: flex; padding: 0 clamp(12px, 2vw, 16px);
+    background: var(--is-surface); border-block-end: 1px solid var(--bd);
+}
+#iset .itabs button { padding-block: clamp(6px, 1vw, 8px) clamp(7px, 1.5vw, 9px); min-height: 36px; font-size: clamp(0.75rem, 1.5vw, 0.8125rem); transition: color .15s, background-color .15s; }
+@media (pointer: coarse) {
+    #iset .itabs button { min-height: 44px; }
+}
+#iset .itabs button:hover { color: var(--tx); }
+
+/* Rows -------------------------------------------------------------------- */
+#iset .ipane { display: flex; flex-direction: column; padding: clamp(6px, 1.5vw, 8px) clamp(12px, 2vw, 16px) clamp(8px, 1.5vw, 10px); }
+#iset .ipane[hidden] { display: none; }
+#iset .ipane > label {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(10px, 1.5vw, 12px);
+    min-block-size: var(--is-row-height); padding: clamp(4px, 1vw, 6px) 0;
+    border-block-end: 1px solid var(--is-line);
+    color: var(--tx); font-size: clamp(0.75rem, 1.5vw, 0.8125rem); text-align: start; cursor: default;
+}
+@media (pointer: coarse) {
+    #iset .ipane > label { min-block-size: 48px; }
+}
+#iset .ipane > label:last-child { border-block-end: 0; }
+#iset .ipane > label > input,
+#iset .ipane > label > select,
+#iset .ipane > label > .icolor { justify-self: end; }
+
+/* Number and select fields ------------------------------------------------ */
+#iset input[type=number],
+#iset select {
+    inline-size: var(--is-control-width); min-inline-size: 0; block-size: clamp(28px, 5vh, 30px); padding: 0 clamp(6px, 1vw, 8px);
+    border: 1px solid var(--bd-strong); border-radius: var(--r-md);
+    background: var(--is-field); color: var(--tx); font-size: clamp(0.75rem, 1.5vw, 0.8125rem); outline: 0;
+    transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+#iset input[type=number] { text-align: end; font-variant-numeric: tabular-nums; font-weight: 600; }
+#iset input[type=number]:hover,
+#iset select:hover { border-color: var(--mu); }
+#iset input[type=number]:focus,
+#iset select:focus { border-color: var(--acc); box-shadow: 0 0 0 clamp(2px, 0.5vw, 3px) var(--acc-bg); }
+
+/* Boolean fields render as a switch ---------------------------------------- */
+#iset input[type=checkbox] {
+    appearance: none; -webkit-appearance: none;
+    position: relative; inline-size: clamp(44px, 10vw, 48px); min-inline-size: 44px; block-size: clamp(26px, 5vh, 28px); min-block-size: 26px; margin: 0; flex: none;
+    border-radius: 14px; background: var(--is-switch-off); cursor: pointer;
+    transition: background .15s;
+}
+#iset input[type=checkbox]::after {
+    content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: clamp(20px, 4vw, 22px); block-size: clamp(20px, 4vw, 22px);
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    transition: transform .15s cubic-bezier(.2, .7, .2, 1);
+}
+#iset input[type=checkbox]:checked { background: var(--acc); }
+#iset input[type=checkbox]:checked::after { transform: translateX(clamp(18px, 4vw, 20px)); }
+
+/* Colour field: one chip with the live colour ------------------------------ */
+#iset .icolor { inline-size: auto; min-inline-size: 0; gap: clamp(6px, 1.5vw, 8px); }
+#iset .icolor-top { justify-content: flex-end; }
+#iset .icolor-toggle {
+    block-size: clamp(28px, 5vh, 30px); margin-inline-start: 0; padding: 0 clamp(10px, 1.5vw, 12px) 0 clamp(6px, 1vw, 8px); gap: clamp(6px, 1vw, 8px);
+    border: 1px solid var(--bd-strong); border-radius: var(--r-md);
+    background: var(--is-field); color: var(--tx); font-size: clamp(0.7rem, 1.5vw, 0.75rem);
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+#iset .icolor-toggle:hover { border-color: var(--mu); background: var(--is-field); }
+#iset .icolor-toggle[aria-expanded=true] { border-color: var(--acc); }
+#iset .icolor-swatch { inline-size: clamp(18px, 3vw, 20px); block-size: clamp(18px, 3vw, 20px); border-radius: var(--r-sm); border-color: rgba(255, 255, 255, .22); }
+#iset .icolor { position: relative; }
+#iset .icolor-panel { position: absolute; inset-block-start: clamp(32px, 6vh, 34px); inset-inline-end: 0; z-index: var(--z-dropdown); inline-size: var(--is-palette-width); max-block-size: calc(100dvh - var(--safe-top) - var(--safe-bottom) - clamp(8px, 1.5vw, 10px)); padding: clamp(8px, 1.5vw, 10px); overflow: auto; overscroll-behavior: contain; border-radius: var(--r-lg); background: var(--pn); }
+
+/* Footer ------------------------------------------------------------------ */
+#iset .if {
+    position: sticky; inset-block-end: 0; z-index: var(--z-base-mid); margin-block-start: auto;
+    display: flex; justify-content: flex-start; padding: clamp(8px, 1.5vw, 10px) clamp(12px, 2vw, 16px) clamp(10px, 1.5vw, 12px);
+    background: var(--is-surface); border-block-start: 1px solid var(--bd);
+}
+#iset .if button {
+    block-size: clamp(28px, 5vh, 30px); padding: 0 clamp(10px, 1.5vw, 12px); border: 1px solid var(--bd-strong); border-radius: var(--r-md);
+    background: transparent; color: var(--tx); font-size: clamp(0.7rem, 1.5vw, 0.75rem); font-weight: 600;
+    transition: background var(--dur-fast), color var(--dur-fast);
+}
+@media (pointer: coarse) {
+    #iset .if button { min-height: 44px; }
+}
+#iset .if button:hover { background: var(--pn-hover); color: var(--tx-strong); }
+
+/* Alerts tab -------------------------------------------------------------- */
+#iset .ialert-pane { gap: clamp(10px, 1.5vw, 13px); padding: clamp(12px, 2vw, 16px) clamp(12px, 2vw, 16px) clamp(12px, 2vw, 16px); min-inline-size: 0; }
+#iset .ialert-pane > label { display: flex; flex-direction: column; align-items: stretch; gap: clamp(5px, 1vw, 7px); min-block-size: 0; padding: 0; border: 0; color: var(--tx-soft); font-size: clamp(0.7rem, 1.5vw, 0.75rem); font-weight: 600; }
+#iset .ialert-pane select,
+#iset .ialert-pane input { inline-size: 100%; block-size: var(--is-alert-field-height); padding: 0 clamp(8px, 1.5vw, 10px); text-align: start; font-weight: 400; }
+#iset .ialert-pane input[type=text],
+#iset .ialert-pane input[type=datetime-local] {
+    border: 1px solid var(--bd-strong); border-radius: var(--r-md);
+    background: var(--is-field); color: var(--tx); font: inherit; outline: 0;
+}
+#iset .ialert-pane input[type=text]:focus,
+#iset .ialert-pane input[type=datetime-local]:focus { border-color: var(--acc); box-shadow: 0 0 0 clamp(2px, 0.5vw, 3px) var(--acc-bg); }
+#iset .ialert-error { min-block-size: 0; color: var(--dn); font-size: clamp(0.7rem, 1.5vw, 0.75rem); line-height: 1.45; overflow-wrap: anywhere; }
+#iset .ialert-error:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    #iset *,
+    #iset *::before,
+    #iset *::after { transition: none; }
+}
+
+/* Alerts tab: existing alerts and the per-condition "Create alert" rows. */
+#iset .ialert-existing { display:flex; flex-direction:column; gap:clamp(5px, 1vw, 7px); padding-block-start:clamp(8px, 1.5vw, 10px); border-block-start:1px solid var(--is-line); }
+#iset .ialert-existing:has([data-ind-alert-list]:empty) { display:none; }
+#iset .ialert-existing > b { color:var(--tx); font-size: clamp(0.7rem, 1.5vw, 0.75rem); }
+#iset .ialert-existing [data-ind-alert-list] { display:flex; flex-direction:column; gap:clamp(4px, 1vw, 6px); color:var(--mu); font-size: clamp(0.7rem, 1.5vw, 0.75rem); }
+#iset .ialert-existing-item { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:clamp(4px, 1vw, 6px) clamp(8px, 1.5vw, 10px); padding:clamp(8px, 1.5vw, 10px); border:1px solid var(--is-line); border-radius:var(--r-md); background:rgba(255,255,255,.02); }
+#iset .ialert-existing-item span { min-inline-size:0; color:var(--tx); overflow-wrap:anywhere; }
+#iset .ialert-existing-item small { color:var(--mu); }
+#iset .ialert-existing-item button { grid-column:2; grid-row:1/3; align-self:center; block-size:clamp(26px, 5vh, 28px); padding:0 clamp(6px, 1.5vw, 9px); border:1px solid var(--bd-strong); border-radius:var(--r-sm); background:transparent; color:var(--tx); font-size: clamp(0.7rem, 1.5vw, 0.75rem); }
+@media (pointer: coarse) {
+    #iset .ialert-existing-item button { min-height: 40px; min-width: 40px; }
+}
+#iset .ialert-existing-item button:hover { background: var(--pn-hover); color:var(--tx-strong); }
+
+/* Alerts tab: each condition of the indicator with its own "Create alert" button */
+#iset .ialert-conditions { display:flex; flex-direction:column; gap:clamp(8px, 1.5vw, 10px); margin:clamp(8px, 1.5vw, 10px) 0; }
+#iset .ialert-condition { display:flex; align-items:center; justify-content:space-between; gap:clamp(8px, 1.5vw, 10px); padding:clamp(8px, 1.5vw, 10px) clamp(8px, 1.5vw, 10px); border:1px solid var(--is-line); border-radius:var(--r-md); font-size: clamp(0.7rem, 1.5vw, 0.75rem); }
+#iset .ialert-condition span { flex:1; min-inline-size:0; overflow-wrap:anywhere; }
+#iset .ialert-condition button { flex:none; block-size:clamp(26px, 5vh, 28px); padding:0 clamp(10px, 1.5vw, 12px); border:0; border-radius:var(--r-md); background:var(--acc); color:var(--tx-strong); font-size: clamp(0.7rem, 1.5vw, 0.75rem); cursor:pointer; }
+@media (pointer: coarse) {
+    #iset .ialert-condition button { min-height: 40px; min-width: 40px; }
+}
+#iset .ialert-condition button:hover { background:var(--acc-hover); }
+#iset .ialert-condition button:focus-visible { outline:2px solid var(--tx-strong); outline-offset:2px; }
+
+/* Field focus: border colour change alone is too faint on the dark surface, so keyboard focus gets a real ring. */
+#iset :is(input[type=number], input[type=text], input[type=datetime-local], select, .ihex):focus-visible {
+    border-color: var(--acc-tx); outline: 2px solid var(--acc-tx); outline-offset: 1px;
+}
+
+/* Touch devices (phones and tablets): 44px targets and 16px fields, because iOS zooms into anything smaller.
+   Sizes only; the layout of the window stays in the phone block below. Kept last so nothing above overrides it. */
+@media (max-width: 743px), (pointer: coarse) {
+    #iset {
+        --is-row-height: clamp(44px, 8vh, 48px);
+        --is-control-width: clamp(120px, 25vw, 148px);
+        --is-head-height: clamp(50px, 8vh, 56px);
+        --is-alert-field-height: var(--is-touch-height);
+        --is-palette-width: clamp(240px, 60vw, 300px);
+        font-size: clamp(0.8125rem, 1.5vw, 0.875rem);
+    }
+    #iset .ih b { font-size: clamp(0.875rem, 1.5vw, 1rem); }
+    #iset .ih button { inline-size: var(--is-touch-height); block-size: var(--is-touch-height); font-size: clamp(0.8125rem, 1.5vw, 0.9375rem); }
+    #iset .itabs button { min-block-size: var(--is-touch-height); }
+    #iset input[type=number],
+    #iset select,
+    #iset .ihex,
+    #iset .ialert-pane input,
+    #iset .ialert-pane select { block-size: var(--is-touch-height); font-size: clamp(0.8125rem, 1.5vw, 1rem); }
+    #iset input[type=checkbox] { inline-size: clamp(44px, 10vw, 48px); block-size: clamp(28px, 5vh, 32px); border-radius: 22px; }
+    #iset input[type=checkbox]::after { inset-block-start: calc(50% - 11px); inset-inline-start: 3px; inline-size: clamp(20px, 4vw, 22px); block-size: clamp(20px, 4vw, 22px); }
+    #iset input[type=checkbox]:checked::after { transform: translateX(clamp(18px, 4vw, 20px)); }
+    #iset .icolor-toggle { block-size: var(--is-touch-height); font-size: clamp(0.8125rem, 1.5vw, 0.875rem); }
+    #iset .ipal { inline-size: 100%; gap: clamp(4px, 1vw, 6px); }
+    #iset .cp-box { max-inline-size: clamp(26px, 5vw, 30px); }
+    #iset .ipal button.cp-sw { min-block-size: var(--is-touch-height); }
+    #iset .iopacity input[type=range] { min-block-size: clamp(26px, 5vh, 28px); }
+    #iset .if button,
+    #iset .ialert-condition button,
+    #iset .ialert-existing-item button { block-size: var(--is-touch-height); padding-inline: clamp(10px, 1.5vw, 16px); font-size: clamp(0.8125rem, 1.5vw, 0.875rem); }
+}
+
+/* Phones: floating window kept inside the page. Position and size come from mobile.css; the pane scrolls while title bar, tabs and footer stay put. */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #iset { z-index: var(--z-panel-controls); overflow: hidden; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .55); }
+}
+
+}

@@ -1,0 +1,112 @@
+@layer components {
+
+/* 11. Multi-chart ---------------------------------------------------------- */
+/* Layout: the shared left drawing toolbar (position:absolute, --dtb wide) + a grid of up to 4 chart cells.
+   Cell 1 is the page's own chart (#cw), the other cells are iframes running this same app in "pane" mode. */
+#btnMulti {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-1-5) var(--sp-2);
+}
+#btnMulti[aria-expanded="true"] { background: var(--pn-hover); }
+
+#mcmenu {
+    position: absolute;
+    z-index: var(--z-menu);
+    display: flex;
+    flex-direction: column;
+    padding: var(--sp-1);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-lg);
+    background: var(--pn);
+    box-shadow: var(--shadow);
+}
+#mcmenu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    inline-size: 100%;
+    padding: 7px var(--sp-3);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    text-align: start;
+    white-space: nowrap;
+}
+#mcmenu button:hover { background: var(--pn-hover); }
+#mcmenu button.on { color: #8eafff; }
+#mcmenu .mc-note { max-inline-size: 230px; padding: var(--sp-1-5) var(--sp-3) var(--sp-1); color: var(--mu); font-size: 0.7188rem; line-height: 1.35; white-space: normal; }
+
+.mc-wrap {
+    position: relative;
+    flex: 1;
+    min-block-size: 0;
+    background: var(--bg);
+}
+.mc-grid {
+    position: absolute;
+    inset: 0 0 0 var(--dtb);
+    display: grid;
+    gap: var(--sp-0-5);
+    background: var(--bd);
+}
+.mc-cell {
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: hidden;
+    background: var(--bg);
+}
+.mc-cell > #cw {
+    position: absolute;
+    inset: 0;
+    --dtb: 0px; /* the toolbar is shared and sits left of the whole grid, so no chart reserves room for its own */
+}
+.mc-frame {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    background: var(--bg);
+}
+/* active chart: a thin accent frame on top of the cell */
+.mc-cell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-menu);
+    border: 1px solid transparent;
+    pointer-events: none;
+}
+.mc-on .mc-cell.mc-act::after { border-color: var(--acc); }
+/* this page's own toolbar copy is replaced by the shared one */
+body.mc-on #cw > .dr-tb,
+body.mc-on #cw > .dr-fly { display: none; }
+
+/* Pane mode (iframe): only the chart */
+html.pane #bar,
+html.pane #side,
+html.pane #mnav,
+html.pane #rs,
+html.pane .dr-tb,
+html.pane .dr-fly { display: none; }
+html.pane { --dtb: 0px; }
+
+/* Query the chart cell itself, not the outer device. */
+html.pane #cw, .mc-cell > #cw { container: chart-cell / inline-size; }
+@container chart-cell (max-width: 440px) {
+    #cw #iset { inset-inline-start: var(--sp-2); inset-block-start: var(--sp-2); inline-size: min(340px, calc(100% - var(--sp-4))); max-block-size: calc(100% - var(--sp-4)); --is-control-width: min(100px, 38cqw); }
+    #hv, #hv .hv-wrap { max-inline-size: 100%; }
+    #tl { inset-inline-start: var(--sp-2); max-inline-size: calc(100% - 64px); }
+}
+
+/* Mobile panes occupy the full iframe, without the main page navigation. */
+@media (max-width: 743px) {
+    html.pane #main { inset: 0; }
+}
+
+}

@@ -1,0 +1,1075 @@
+@layer layout {
+
+/* 12. Mobile - TradingView-app style ---------------------------------------
+   Phones, small tablets and landscape phones. Two full-screen pages (Chart and
+   Watchlist) switched with the bottom tab bar #mnav; the drawing tools open as a
+   bottom strip; menus and settings become bottom sheets.
+   ------------------------------------------------------------------------- */
+#mnav, #bar #drawingToggle { display: none; }
+
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    /* Phone navigation uses the bottom tabs; hide the desktop panel toggle. */
+    #btnWatch { display: none; }
+    :root {
+        --dtb: 0px;
+        --bar-h: clamp(44px, 10vh, 48px);
+        --tb-h: clamp(44px, 10vh, 52px);
+        --nav-h: clamp(52px, 12vh, 56px);
+        --nav-b: calc(var(--nav-h) + var(--safe-bottom));
+        --nav-l: var(--safe-left);
+        --wl-min: 14px;
+    }
+
+    body { --tb-b: 0px; }
+    body.m-tools { --tb-b: var(--tb-h); }
+
+    /* App shell: no page scroll, the visual viewport is the app */
+    html, body {
+        block-size: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+    }
+    body {
+        position: fixed;
+        inset: 0;
+        display: block;
+        inline-size: 100%;
+        -webkit-tap-highlight-color: transparent;
+    }
+    input, textarea, #list .nm, #list .p, #list .c { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+    button, .row { touch-action: manipulation; }
+
+    #main, #side {
+        position: absolute;
+        inset-block-start: var(--safe-top);
+        inset-inline-end: var(--safe-right);
+        inset-block-end: var(--nav-b);
+        inset-inline-start: var(--nav-l);
+        flex: none;
+        inline-size: auto;
+        block-size: auto;
+        min-inline-size: 0;
+        min-block-size: 0;
+        border: 0;
+    }
+
+    /* Only one page is visible; both stay laid out so the chart never collapses to 0px */
+    body #side,
+    body.watchlist-hidden #side { display: flex; flex-direction: column; visibility: hidden; pointer-events: none; }
+    body.mview-watch #side { visibility: visible; pointer-events: auto; }
+    body.mview-watch #main { visibility: hidden; pointer-events: none; }
+    #rs, .gr { display: none; }
+
+    /* Bottom tab bar */
+    #mnav {
+        position: fixed;
+        z-index: var(--z-overlay);
+        inset-inline: 0;
+        inset-block-end: 0;
+        display: flex;
+        align-items: stretch;
+        block-size: var(--nav-b);
+        padding-block-end: var(--safe-bottom);
+        padding-inline: var(--safe-left) var(--safe-right);
+        border-block-start: 1px solid var(--bd);
+        background: var(--bg);
+    }
+    #mnav button {
+        position: relative;
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sp-1);
+        min-inline-size: 0;
+        padding: clamp(4px, 1vh, 6px) var(--sp-1) var(--sp-1);
+        border: 0;
+        background: none;
+        color: var(--mu);
+        font: 600 clamp(0.75rem, 2vw, 0.8125rem)/1.15 var(--font);
+        letter-spacing: .01em;
+    }
+    #mnav svg {
+        inline-size: var(--sp-6);
+        block-size: var(--sp-6);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    #mnav button.on::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 32%; block-size: var(--r-xs); border-radius: 0 0 var(--r-xs) var(--r-xs); background: currentColor; }
+    #mnav button.on { color: var(--acc-tx); }
+    #mnav button.on svg { color: var(--acc-tx); }
+
+    #bar #drawingToggle { display: inline-flex; }
+    #bar #drawingToggle[aria-pressed="true"] { background: var(--acc-bg); color: var(--acc-tx); box-shadow: inset 0 -2px currentColor; }
+    /* Chart top bar */
+    #bar {
+        gap: clamp(2px, 0.5vw, var(--sp-0-5));
+        block-size: auto;
+        flex-wrap: wrap;
+        min-block-size: var(--bar-h);
+        padding-inline: clamp(4px, 1vw, 8px);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+    #bar::-webkit-scrollbar { display: none; }
+    #bar button {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 44px;
+        block-size: 44px;
+        padding-inline: clamp(6px, 1vw, 12px);
+        border-radius: 10px;
+        color: var(--tx);
+        line-height: 1;
+    }
+    #bar button span { 
+        display: none; 
+    }
+    #bar button:hover { background: none; }
+    #bar button:active { background: var(--pn-hover); }
+    /* Header tools (watchlist + alerts) keep a compact square shape here */
+    #bar .hd-btn { inline-size: 44px; min-inline-size: 44px; block-size: 44px; padding: 0; margin-inline-start: 0; border-radius: 9px; }
+    #tfs { display: none; } /* phones use the #btnTf picker instead of the strip */
+    #tfs button { min-block-size: 44px; }
+    #bar #btnTf {
+        position: relative;
+        gap: 5px;
+        min-inline-size: 56px;
+        margin-inline-end: var(--sp-2);
+        border: 0;
+        background: none;
+        color: var(--tx);
+        font-size: 0.9375rem;
+        font-weight: 700;
+    }
+    #bar #btnTf::after {
+        content: "";
+        position: absolute;
+        inset-block: 50%;
+        transform: translateY(-50%);
+        inset-inline-end: -6px;
+        inline-size: 1px;
+        block-size: clamp(16px, 2vw, 24px);
+        background: var(--bd-strong);
+    }
+    #btnTf[aria-expanded="true"] { background: var(--pn-hover); }
+    #btnTf svg { opacity: .7; }
+    #bar #btnType {
+        min-inline-size: 44px;
+        margin-inline-start: 0;
+        padding: 0;
+    }
+    #bar #btnType .ct-ico { inline-size: clamp(18px, 2vw, var(--sp-6)); block-size: clamp(18px, 2vw, var(--sp-6)); }
+    #bar #btnInd {
+        min-inline-size: 44px;
+        margin-inline-start: 0;
+        padding: 0;
+        font-size: 0.75rem;
+        gap: var(--sp-2);
+    }
+}
+
+/* Indicators share one icon across toolbar layouts. */
+    #btnInd::before {
+        content: "";
+        inline-size: 18px;
+        min-inline-size: 0;
+        block-size: 18px;
+        min-block-size: 0;
+        background: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l5-6 4 3 6-8'/%3E%3Cpath d='M18 14v6M15 17h6'/%3E%3C/svg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l5-6 4 3 6-8'/%3E%3Cpath d='M18 14v6M15 17h6'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #btnReplay span { display: none; }
+    #btnReplay svg { inline-size: 20px; block-size: 20px; }
+    #btnInd span { display: none; }
+
+    /* Chart overlays */
+    #chart, #osep, #olb { inset: 0 0 var(--tb-b); }
+    #tl {
+        inset-block-start: var(--sp-2);
+        inset-inline-start: 10px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--r-xs);
+        max-inline-size: calc(100% - 76px);
+        text-shadow: 0 0 var(--sp-1) var(--chart-bg, #09101c), 0 0 var(--sp-0-5) var(--chart-bg, #09101c);
+    }
+    #ttl { max-inline-size: 100%; font-size: 0.7813rem; }
+    #hv { max-inline-size: 100%; font-size: 0.7188rem; }
+    #hv .hv-wrap { max-inline-size: 100%; flex-wrap: wrap; gap: 1px 6px; }
+    #hv .hv-i { flex: none; }
+    #lg {
+        inset-block-start: var(--lg-top, 46px);
+        inset-inline-start: var(--sp-2);
+        gap: var(--sp-1);
+        max-inline-size: calc(100% - 80px);
+        max-block-size: calc(100% - 100px - var(--tb-b));
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+    .lh button { inline-size: 38px; block-size: 28px; }
+    .lr { gap: 6px; padding: var(--r-xs) 6px; border-radius: 6px; background: rgba(19, 23, 34, .72); }
+    .lb button { min-inline-size: 30px; block-size: 28px; padding: 0; }
+    #ld { inset-block-end: calc(var(--tb-b) + 36px); inset-inline-start: 10px; }
+    #feedStale:not([hidden]) { inset-inline-start: 10px; inset-block-end: calc(var(--tb-b) + 34px); }
+    #jumpNow {
+        inset-inline-end: 68px;
+        inset-block-end: calc(var(--tb-b) + 34px);
+        inline-size: 38px;
+        block-size: 38px;
+        border-radius: 50%;
+    }
+    #jumpNow svg { inline-size: 18px; block-size: 18px; }
+    .dr-hint { inset-inline-start: 10px; inset-block-end: calc(var(--tb-b) + 36px); }
+    #rpBar { inset-block-end: calc(var(--tb-b) + 36px); gap: 0; padding: var(--sp-0-5); box-sizing:border-box; flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; }
+    #rpBar > * { flex-shrink:0; }
+    body:has(:is(#tfmenu,#pop):not([hidden])) #rpBar { visibility:hidden; }
+    #rpBar .rp-sep { display: none; }
+    /* The grip stays on phones so the bar can be dragged out of the way (touch-action: none lives on #rpGrip). Every control is 44px for a finger. */
+    #rpGrip { inline-size: 28px; block-size: 44px; }
+    #rpBar button { min-inline-size: 44px; block-size: 44px; padding-inline: var(--sp-1); }
+    #rpSpeed { min-block-size: 44px; padding-inline: var(--sp-0-5); font-size: .75rem; }
+    #rpToast { inset-block: auto calc(var(--tb-b) + 88px); }
+
+    /* Drawing tools: bottom strip, opened with the Draw tab */
+    .dr-tb {
+        inset-block: auto 0;
+        inset-inline: 0;
+        display: none;
+        flex-direction: row;
+        gap: clamp(var(--sp-0-5), 1vw, var(--sp-1));
+        inline-size: auto;
+        block-size: clamp(44px, 10vh, 52px);
+        padding-inline: clamp(var(--sp-2), 2vw, var(--sp-3));
+        border-block-start: 1px solid var(--bd);
+        border-inline-end: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+    body.m-tools .dr-tb { display: flex; }
+    .dr-b { 
+        inline-size: 44px; 
+        block-size: 44px; 
+        border-radius: 10px;
+        min-height: 44px;
+        flex-shrink: 0;
+    }
+    .dr-sep { 
+        inline-size: 1px; 
+        block-size: clamp(16px, 2vw, 24px); 
+        margin-inline: clamp(var(--sp-1), 1vw, var(--sp-1-5));
+        flex-shrink: 0;
+    }
+    .dr-fbb { padding: var(--sp-2); }
+    .dr-fly {
+        inset-inline: var(--sp-2);
+        inset-block: auto calc(var(--tb-b) + var(--sp-2));
+        z-index: var(--z-menu);
+        min-inline-size: 0;
+        max-block-size: min(60%, 420px);
+        border-radius: 14px;
+    }
+    .dr-fly button, #ctx button, .dr-menu button { min-block-size: 46px; font-size: 0.9375rem; }
+    .dr-menu, #ctx { max-inline-size: calc(100vw - var(--sp-4) - var(--safe-left) - var(--safe-right)); }
+
+    /* Bottom sheet: drawing settings. The indicator settings window is a floating window (see the block further down and indicator-settings.css). */
+    .dr-set {
+        position: fixed;
+        inset-inline: 0;
+        inset-block: auto 0;
+        z-index: var(--z-panel-controls);
+        inline-size: auto;
+        max-inline-size: none;
+        border-width: 1px 0 0;
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .55);
+        padding-block-end: calc(10px + var(--safe-bottom));
+    }
+    /* Indicators menu: compact dropdown right under its button (position is set by JS) */
+    /* BUG FIX 9: Add max-inline-size to prevent overflow on small viewports */
+    #imenu { z-index: var(--z-panel); inline-size: max-content; max-inline-size: calc(100vw - var(--sp-4) * 2 - var(--safe-left, 0px) - var(--safe-right, 0px)); max-block-size: calc(100% - var(--sp-4)); border-radius: var(--sp-3); }
+    #imenu button { min-block-size: 44px; padding: 10px 14px; border-radius: var(--sp-2); font-size: 0.9375rem; }
+    .dr-set { max-block-size: min(84dvh, 680px); }
+    .dr-sh { padding: 14px var(--sp-4); }
+    .dr-tabs { padding-inline: var(--sp-4); }
+    .dr-tabs button { min-block-size: 44px; }
+    .dr-x { inline-size: 36px; block-size: 36px; }
+    .dr-sb { padding: 10px var(--sp-4); }
+    .dr-sf { padding: var(--sp-3) var(--sp-4); }
+    .dr-sf button { min-block-size: 44px; padding-inline: var(--sp-4); }
+    .dr-row { grid-template-columns: 108px minmax(0, 1fr); }
+    .dr-row input[type=number], .dr-row input[type=text], .dr-row input[type=datetime-local], .dr-row select, .dr-row textarea,
+    .dr-cr input, .ihex, #rpDate input, .sni { min-block-size: 44px; font-size: 1rem; }
+    /* Compact drawing settings on phones: tighter hierarchy, safe grid sizing and contained colour controls. */
+    .dr-set { box-sizing: border-box; inline-size: calc(100vw - var(--safe-left, 0px) - var(--safe-right, 0px)); max-inline-size: calc(100vw - var(--safe-left, 0px) - var(--safe-right, 0px)); }
+    .dr-sh { padding: 10px 14px; }
+    .dr-tabs { gap: var(--sp-2); padding-inline: 14px; }
+    .dr-tabs button { min-block-size: 44px; padding-block: 7px; padding-inline: var(--sp-1); font-size: .8125rem; }
+    .dr-sb { gap: var(--sp-2); padding: 10px 14px; }
+    .dr-row { grid-template-columns: minmax(76px, .72fr) minmax(0, 1.28fr); gap: 7px 10px; min-inline-size: 0; }
+    .dr-row > span { min-inline-size: 0; overflow-wrap: anywhere; font-size: .75rem; }
+    .dr-row > * { min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; }
+    .dr-row:has(.dr-color-control) > span { padding-block-start: 5px; }
+    .dr-color-control { inline-size: 100%; min-inline-size: 0; }
+    .dr-color-control .icolor-toggle { inline-size: 100%; max-inline-size: 100%; min-inline-size: 0; box-sizing: border-box; justify-content: flex-start; overflow: hidden; }
+    .dr-color-control .icolor-toggle > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+    .dr-color-panel { inline-size: min(176px, calc(100vw - 28px - var(--safe-left, 0px) - var(--safe-right, 0px))); max-inline-size: calc(100vw - 28px - var(--safe-left, 0px) - var(--safe-right, 0px)); box-sizing: border-box; }
+    .dr-sf { gap: var(--sp-2); padding: 10px 14px calc(10px + var(--safe-bottom)); }
+    .dr-sf button { min-inline-size: 0; padding-inline: var(--sp-3); font-size: .8125rem; }
+
+    /* Centered dialogs */
+    .st-head { cursor: default; }
+    #pop {
+        z-index: var(--z-panel-controls);
+        inline-size: min(400px, calc(100vw - var(--sp-6) - var(--safe-left) - var(--safe-right)));
+        min-inline-size: 0;
+        border-radius: var(--sp-4);
+        box-shadow: var(--shadow), 0 0 0 100vmax rgba(0, 0, 0, .55);
+    }
+
+}
+
+    /* Shared timeframe picker */
+    #tfmenu:not([hidden]) {
+        position: fixed;
+        z-index: var(--z-panel-controls);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--sp-2);
+        inline-size: min(288px, calc(100vw - var(--sp-3) - var(--safe-left, 0px) - var(--safe-right, 0px)));
+        padding: 10px;
+        border: 1px solid var(--bd-strong);
+        border-radius: 14px;
+        background: var(--pn);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+    }
+    #tfmenu button {
+        min-block-size: 44px;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        background: none;
+        color: var(--tx);
+        font: 600 14px var(--font);
+    }
+    #tfmenu button:active { background: var(--pn-hover); }
+    #tfmenu button.on { border-color: var(--acc); background: var(--acc-bg); color: #8eafff; }
+
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+
+    /* Watchlist page */
+    #hd, #cols, .row { padding-inline: max(var(--wl-min), calc((100% - 680px) / 2)); }
+    #cols { padding-inline-end: calc(max(var(--wl-min), calc((100% - 680px) / 2)) + var(--sbw, 0px)); }
+    #side #hd { gap: 10px; block-size: var(--bar-h, 48px); padding-block: 0; border-block-end: 0; }
+    #q {
+        order: -1;
+        flex: 1 1 auto;
+        inline-size: auto;
+        min-inline-size: 0;
+        max-inline-size: none;
+        block-size: 42px;
+        padding-inline: 42px 14px;
+        border-radius: 21px;
+        background-color: var(--pn);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23787b86' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: 14px center;
+        background-size: 18px;
+        font-size: 1rem;
+    }
+    #flt { order: 1; gap: var(--sp-0-5); margin: 0; padding: var(--r-xs); border-radius: var(--sp-3); background: var(--pn); }
+    #flt button { min-inline-size: 40px; block-size: 36px; padding-inline: 10px; border: 0; border-radius: 9px; font-size: 0.8125rem; font-weight: 600; }
+    #flt button.on { background: var(--bd-strong); color: var(--tx); }
+    #cols {
+        block-size: 34px;
+        border-block-start: 1px solid var(--bd);
+        font-size: 0.75rem;
+    }
+    #cols span:nth-child(n+3) { justify-content: flex-end; }
+    .row { min-block-size: 52px; margin: 0; border-radius: 0; border-block-end: 1px solid var(--bd); font-size: 0.875rem; }
+    .row:hover { background: none; }
+    .row:active { background: var(--pn-hover); }
+    .row.act { background: var(--acc-bg); }
+    .row, .row * { -webkit-touch-callout: none; }
+    .nm { font-size: 0.875rem; }
+    .row .p { font-size: 0.9375rem; font-weight: 600; text-align: right; }
+    .row .c { justify-self: end; max-inline-size: 100%; padding: var(--r-xs) 7px; border-radius: 6px; font-size: 0.8125rem; text-align: right; }
+    .c.g { background: rgba(8, 153, 129, .16); }
+    .c.r { background: rgba(242, 54, 69, .16); }
+    .fl { block-size: 36px; opacity: .5; }
+    .row.sec { border-block-end: 0; }
+    #list { padding-block-end: var(--sp-2); -webkit-overflow-scrolling: touch; }
+}
+
+/* Small tablets: show labels next to the icons */
+@media (min-width: 600px) and (max-width: 743px) {
+    #bar #btnInd { gap: var(--sp-2); padding-inline: var(--sp-3); font-size: 0.8125rem; }
+}
+
+@media (max-width: 380px) {
+    :root { --wl-min: 10px; }
+    #bar { padding-inline: var(--r-xs); }
+    #bar button { min-inline-size: 44px; padding-inline: 7px; }
+    #bar #btnTf { min-inline-size: 50px; margin-inline-end: 6px; }
+    #flt button { min-inline-size: 34px; padding-inline: 7px; }
+    #hd { gap: 6px; }
+    .row .c { padding: var(--r-xs) 5px; font-size: 0.75rem; }
+    .dr-row { grid-template-columns: 92px minmax(0, 1fr); }
+}
+
+/* Landscape phones: tab bar becomes a left rail so the chart keeps its height */
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape), (max-width: 743px) and (max-height: 500px) and (orientation: landscape) {
+    :root {
+        --bar-h: 42px;
+        --tb-h: 44px;
+        --nav-w: 60px;
+        --nav-b: var(--safe-bottom);
+        --nav-l: calc(var(--nav-w) + var(--safe-left));
+    }
+    #mnav {
+        inset-block: 0;
+        inset-inline: 0 auto;
+        inline-size: var(--nav-l);
+        block-size: auto;
+        flex-direction: column;
+        justify-content: center;
+        padding-block: var(--safe-top) var(--safe-bottom);
+        padding-inline-start: var(--safe-left);
+        padding-inline-end: 0;
+        border-block-start: 0;
+        border-inline-end: 1px solid var(--bd);
+    }
+    #mnav button { flex: 0 1 clamp(56px, 15vh, 64px); }
+    #mnav button.on::before { inset-block: 22%; inset-inline: -1px auto; inline-size: var(--sp-0-5); block-size: auto; border-radius: 0 var(--sp-0-5) var(--sp-0-5) 0; }
+    #lg { inset-block-start: var(--lg-top, 42px); }
+    .dr-b { inline-size: 44px; block-size: 44px; }
+    .dr-set { inset-inline-start: var(--nav-l); inline-size: calc(100vw - var(--nav-l) - var(--safe-right, 0px)); max-inline-size: calc(100vw - var(--nav-l) - var(--safe-right, 0px)); }
+    #hd { padding-block: 6px; }
+    #q { block-size: 36px; }
+}
+
+@media (max-height: 450px) and (max-width: 743px) {
+    :root { --bar-h: 40px; }
+    #hd { padding-block: var(--sp-1); }
+    .row.sec { block-size: 36px; }
+}
+
+/* Watchlist cell alignment on phones. */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #cols, .row { text-align: center; }
+    .row { position: relative; }
+    #cols span, #cols [data-k=s], #cols span:nth-child(n+3) { justify-content: center; }
+    .nm { text-align: center; }
+    .row .p, .row .c { justify-self: center; text-align: center; }
+    .row .c { min-inline-size: 64px; }
+    .row.sec { display: flex; }
+}
+
+@media (max-width: 380px) {
+    .row .c { min-inline-size: 56px; }
+    .row .p, .nm { font-size: 0.8438rem; }
+}
+
+/* Watchlist: names longer than 5 letters use a smaller font so they fit in full */
+.row .nm.long { font-size: 0.7188rem; }
+.row .nm.xlong { font-size: 0.6875rem; }
+
+/* Watchlist Symbol column: names and the header start on the same left line. */
+.row .nm { text-align: left; }
+
+/* Phones: the chart area handles touch itself (drag chart, move drawings) - no browser pan/zoom gestures */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #cw { touch-action: none; }
+}
+
+/* Watchlist columns (laptop and phone): Symbol hard left, Last exactly centered, Chg% hard right.
+   The flag has its own fixed track; the three data tracks share the rest equally. Every value is shown in full. */
+#cols, .row { grid-template-columns: var(--wl-flag-w) var(--wl-logo-w) repeat(3, minmax(0, 1fr)); text-align: center; }
+#cols span[data-k=s] { justify-content: flex-start; }
+/* Same centre line as the values (.p is nudged by --last-value-offset); padding keeps the resize handle in place. */
+#cols span[data-k=p] { justify-content: center; padding-inline-start: calc(2 * var(--last-value-offset)); }
+#cols span[data-k=c] { justify-content: flex-end; }
+.row button.nm { display: flex; align-items: center; gap: 5px; min-inline-size: 0; justify-self: stretch; text-align: left; }
+#side { container-type: inline-size; }
+/* Smaller visual mark; the row's selection target keeps its full height. */
+.coin-badge { display: grid; place-items: center; flex: none; inline-size: var(--sp-4); block-size: var(--sp-4); border-radius: 50%; background: var(--pn-hover); font-size: 10px; overflow: hidden; }
+.coin-badge::before { content: attr(data-initial); }
+.coin-badge > *, .coin-badge::before { grid-area: 1 / 1; }
+.coin-badge:has(canvas)::before { visibility: hidden; }
+@container (max-width: 285px) {
+    .row > .coin-badge { display: none; }
+    #cols, .row { --wl-logo-w: 0px; --wl-col-gap: 5px; --last-value-offset: 0px; }
+    .row .p, .row .c { max-inline-size: 100%; overflow: hidden; }
+}
+.coin-badge canvas { display: block; inline-size: 100%; block-size: 100%; }
+.coin-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The Last value sits a few pixels right of its track center so it looks centered between the Symbol badge/name and Chg%. */
+.row .p { overflow: visible; justify-self: center; text-overflow: clip; text-align: center; transform: translateX(var(--last-value-offset, 6px)); }
+.row .c { overflow: visible; justify-self: end; min-inline-size: 0; text-overflow: clip; text-align: right; }
+.gr { display: none; } /* column widths are fixed by the layout above */
+
+/* Laptop: column widths follow the draggable dividers again (--c1..--c3, equal by default).
+   Symbol stays left, Last centered and Chg% right inside their columns. Phones keep the automatic layout above. */
+@media (min-width: 744px) and (pointer: fine), (min-width: 744px) and (min-height: 501px) {
+    #cols, .row { grid-template-columns: var(--wl-flag-w) var(--wl-logo-w) minmax(52px, var(--c1, 1fr)) minmax(52px, var(--c2, 1fr)) minmax(52px, var(--c3, 1fr)); }
+    .gr { display: block; }
+}
+
+#alertPanel .al-tabs > .al-icon-btn:last-child { margin-inline-start: auto; align-self: center; }
+
+/* Keep mobile windows inside the chart page as their content or orientation changes. */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    :is(#iset, .dr-set, #pop, #rpDate, #alertPanel, .al-create-dialog) {
+        --room-w: calc(100vw - var(--nav-l) - var(--safe-right) - var(--sp-4));
+        --room-h: calc(100dvh - var(--safe-top) - var(--nav-b) - var(--sp-4));
+        --dx: max(0px, calc(var(--room-w) / 2 - 50%));
+        --dy: max(0px, calc(var(--room-h) / 2 - 50%));
+        position: fixed;
+        inset: calc(var(--safe-top) + var(--sp-2)) calc(var(--safe-right) + var(--sp-2)) calc(var(--nav-b) + var(--sp-2)) calc(var(--nav-l) + var(--sp-2));
+        box-sizing: border-box; margin: auto;
+        inline-size: min(340px, var(--room-w)); min-inline-size: 0;
+        block-size: fit-content; min-block-size: 0;
+        max-block-size: min(540px, var(--room-h));
+        transform: none;
+        translate: clamp(calc(-1 * var(--dx)), var(--move-x, 0px), var(--dx)) clamp(calc(-1 * var(--dy)), var(--move-y, 0px), var(--dy));
+        border: 1px solid var(--bd-strong); border-radius: var(--sp-3);
+        padding-block-end: 0; overscroll-behavior: contain;
+    }
+    #rpDate { inline-size: min(276px, var(--room-w)); overflow: auto; }
+    /* fit-content would collapse the list (its empty state is absolutely positioned) to 0px */
+    #alertPanel { block-size: min(540px, var(--room-h)); }
+    /* The window is a fixed 340px here, so the Settings tab rail must sit on top instead of beside the pane. */
+    #pop .st-main { flex-direction: column; }
+    #pop .st-tabs { flex-direction: row; inline-size: auto; padding: 6px var(--sp-2); border-inline-end: 0; border-block-end: 1px solid var(--bd); }
+    #pop .st-tabs button { inline-size: auto; flex: 1; justify-content: center; }
+    #pop .st-pane { min-block-size: 0; padding: var(--sp-1) 14px var(--sp-3); }
+    #pop .st-row { min-block-size: 44px; }
+    /* Create-alert dialog is 340px here too: one column for the type picker and the fields. */
+    .al-type-picker { grid-template-columns: minmax(0, 1fr); }
+    .al-create-field { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    #alertPanel { resize: none; }
+    .dr-set { overflow: hidden; }
+    #iset .ipane, .dr-set .dr-sb { min-block-size: 0; overflow: auto; overscroll-behavior: contain; }
+    #iset .ih, #iset .itabs, #iset .if, .dr-sh, .dr-tabs, .dr-sf { flex-shrink: 0; }
+    .dr-sh, .st-head, .al-create-head { padding: var(--sp-1) 10px; }
+    .dr-sh, .st-head, .rp-dh, .al-create-head { touch-action: none; cursor: grab; }
+    /* The palette opens inline on phones. The colour field dissolves into the row grid so the open palette gets its own full-width line under the label and chip, instead of widening the chip column and squeezing the label. */
+    #iset .icolor { display: contents; }
+    #iset .icolor-top { justify-self: end; }
+    #iset .icolor-panel:not([hidden]) { position: static; grid-column: 1 / -1; inline-size: 100%; max-inline-size: 100%; margin-block: var(--sp-1) 6px; }
+    .al-create-head, .st-head { position: sticky; inset-block-start: 0; z-index: var(--z-base-mid); background: var(--pn); }
+    /* The flag track stays as narrow as the glyph (overriding the generic 44px touch minimum);
+       an invisible overlay keeps it easy to tap. */
+    .row .fl { min-inline-size: 0; }
+    .row .fl::after { content: ""; position: absolute; inset: -8px -6px -8px -10px; }
+}
+
+/* Keep phone tools grouped at the left edge. */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #bar { flex-flow: row nowrap; justify-content: flex-start; gap: clamp(0px, .5vw, var(--sp-1)); block-size: var(--bar-h); min-block-size: var(--bar-h); padding-inline: var(--r-xs); }
+    #bar > button[id] { flex: 1 1 0; inline-size: auto; min-inline-size: 0; max-inline-size: 58px; block-size: calc(var(--bar-h) - var(--sp-1)); margin: 0; padding: 0; gap: 0; }
+    #bar #btnReplay span, #bar #btnInd span, #bar #btnTf::after { display: none; }
+    /* The watchlist is a bottom tab on phones, so the header show/hide toggle only duplicates it. */
+    #bar #btnWatch { display: none; }
+    #bar > button > svg:first-child { inline-size: 20px; block-size: 20px; }
+    #bar #btnType svg:not(:first-child) { display: none; }
+}
+
+/* Match the watchlist title row on non-phone layouts. */
+@media (min-width: 744px) and (pointer: fine), (min-width: 744px) and (min-height: 501px) {
+    #bar { block-size: 38px; background: var(--bg); border-block-end: 1px solid var(--bd); justify-content: flex-start; }
+    #bar button span:not(.ct-ico), #bar .sep, #bar #btnTf { display: none; }
+    /* Every timeframe is visible in one row (no picker, no scrolling) so each is one click away. */
+    #bar { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    #bar::-webkit-scrollbar { display: none; }
+    #bar #tfs { flex: none; max-inline-size: none; overflow: visible; background: none; margin-inline-end: var(--sp-1); }
+    #bar #tfs button { block-size: 30px; min-inline-size: 34px; padding-inline: var(--sp-2); }
+    #bar > button[id]:not(#drawingToggle):not(#btnTf) { display: inline-flex; justify-content: center; align-items: center; inline-size: 38px; block-size: 32px; min-inline-size: 0; margin: 0; padding: 0; }
+    #bar #btnInd::before { inline-size: 20px; block-size: 20px; }
+}
+
+/* Floating toolbar of a selected drawing: minimal so every option fits one phone width (colour buttons become swatches, selects and icons shrink). */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    .dr-fb { gap: var(--sp-0-5); inline-size: max-content; max-inline-size: min(var(--plot-tools-width, 100%), calc(100% - var(--sp-2))); min-inline-size: 0; padding: var(--r-xs); box-sizing: border-box; flex-wrap: wrap; overflow: visible; }
+    .dr-fb :is(button, select) { min-inline-size: 0; min-block-size: 44px; block-size: 44px; box-sizing: border-box; }
+    .dr-fb .dr-float-color { min-inline-size: 0; }
+    .dr-fb .dr-fb-label { display: none; }
+    .dr-fb .icolor-toggle { margin: 0; padding: var(--sp-1); min-inline-size: 0; }
+    .dr-fb .dr-color-panel { inset-inline: auto 0; inline-size: min(178px, calc(100vw - 20px - var(--safe-left, 0px) - var(--safe-right, 0px))); max-inline-size: calc(100vw - 20px - var(--safe-left, 0px) - var(--safe-right, 0px)); box-sizing: border-box; }
+    .dr-fb select { inline-size: 3.1em; padding: var(--sp-1) 1px; font-size: 0.6875rem; text-overflow: clip; }
+    .dr-fb select[title="Line style"] { inline-size: 4.6em; }
+    .dr-fb .dr-fbb { padding: 6px; }
+    .dr-fb .dr-fbb svg { inline-size: 15px; block-size: 15px; }
+}
+
+/* Compact phone windows: indicator settings, drawing settings and alerts. Smaller than the full screen and denser,
+   with 34px controls. Input font sizes are left alone so iOS does not zoom on focus. */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    :is(#iset, .dr-set, #alertPanel, .al-create-dialog) {
+        inline-size: min(300px, var(--room-w));
+        max-block-size: min(460px, var(--room-h), 72dvh);
+        border-radius: 10px;
+        font-size: 0.8125rem;
+    }
+    #alertPanel { block-size: min(420px, var(--room-h), 68dvh); }
+    :is(#iset .ih, .dr-sh, .al-create-head) { min-block-size: 36px; padding: var(--sp-0-5) 10px; font-size: 0.8125rem; }
+    :is(#iset .itabs, .dr-tabs) { gap: 6px; padding-inline: 10px; }
+    :is(#iset .itabs, .dr-tabs, #alertPanel .al-tabs) button { min-block-size: 44px; padding: var(--sp-1) 6px; font-size: 0.75rem; }
+    :is(#iset .ipane, .dr-set .dr-sb) { gap: var(--sp-1); padding: 6px 10px; }
+    .dr-set .dr-row { grid-template-columns: 84px minmax(0, 1fr); gap: var(--sp-1) var(--sp-2); }
+    :is(#iset .ipane, .dr-set .dr-sb) :is(input:not([type=checkbox], [type=radio], [type=range]), select) { min-block-size: var(--m-field-h, 44px); block-size: var(--m-field-h, 44px); } /* --m-field-h: 44px for touch target compliance */
+    :is(#iset .if, .dr-sf) { gap: 6px; padding: 6px 10px; }
+    :is(#iset .if, .dr-sf) button { min-block-size: 44px; block-size: 44px; padding-inline: 10px; font-size: 0.75rem; }
+    #alertPanel .al-alert-row { padding-block: 6px; }
+    #alertPanel :is(.al-icon-btn, .al-actions button) { inline-size: 44px; block-size: 44px; min-inline-size: 44px; min-block-size: 44px; }
+    #alertPanel .al-filter-chip { min-block-size: 44px; padding-block: var(--sp-0-5); padding-inline: var(--sp-2); font-size: 0.75rem; }
+    .al-create-dialog .al-create-field { gap: var(--sp-0-5); min-block-size: 0; }
+    .al-create-dialog .al-type-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); }
+    .al-create-dialog .al-type-choice { min-block-size: 34px; padding: var(--sp-1); font-size: 0.75rem; }
+    .al-create-dialog :is(input:not([type=checkbox], [type=radio]), select) { min-block-size: 44px; block-size: 44px; }
+}
+
+/* Respect the OS "reduce motion" setting: no animated transitions (kept last so it wins the cascade) */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms;
+        animation-iteration-count: 1;
+        transition-duration: .01ms;
+        scroll-behavior: auto;
+    }
+}
+
+@media (pointer: coarse) {
+  button, input, select, .stepper-btn { min-block-size: 44px; min-inline-size: 44px; }
+}
+
+/* Phone refinements for the indicator and drawing settings windows (task: toggles, alert rows, line-tool settings).
+   Kept last on purpose: the generic `(pointer: coarse)` rule above gives every input a 44px minimum, which stretched the
+   toggles and the 8 x 8 colour palette. Here those minimums are lifted and the controls are sized to the compact window. */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    :is(#iset, .dr-set) {
+        --m-field-h: 28px;
+        --m-label-size: 0.6875rem;
+        --m-field-size: 0.75rem;
+        --is-row-height: 32px;
+        --is-control-width: 88px;
+        --is-head-height: 38px;
+    }
+
+    /* Toggles: 28 x 16 switch. The whole row is a <label>, so the row itself remains the large tap target. */
+    :is(#iset .ipane > label, .dr-row) > input[type=checkbox] {
+        min-inline-size: 0; min-block-size: 0; inline-size: 28px; block-size: var(--sp-4); border-radius: var(--sp-2);
+        justify-self: end;
+    }
+    .dr-row > input[type=checkbox] {
+        appearance: none; -webkit-appearance: none; position: relative; flex: none; margin: 0;
+        background: var(--is-switch-off, #6b7080); cursor: pointer; transition: background .15s;
+    }
+    .dr-row > input[type=checkbox]::after {
+        content: ""; position: absolute; inset-block-start: var(--sp-0-5); inset-inline-start: var(--sp-0-5); inline-size: var(--sp-3); block-size: var(--sp-3);
+        border-radius: 50%; background: #fff; transition: transform .15s cubic-bezier(.2, .7, .2, 1);
+    }
+    .dr-row > input[type=checkbox]:checked { background: var(--acc); }
+    #iset input[type=checkbox]::after,
+    .dr-row > input[type=checkbox]::after { inset-block-start: var(--sp-0-5); inset-inline-start: var(--sp-0-5); inline-size: var(--sp-3); block-size: var(--sp-3); }
+    #iset input[type=checkbox]:checked::after,
+    .dr-row > input[type=checkbox]:checked::after { transform: translateX(var(--sp-3)); }
+    .dr-row > input[type=checkbox]:focus-visible { outline: 2px solid var(--acc-tx); outline-offset: 1px; }
+    .dr-lr input[type=checkbox] { min-inline-size: 0; min-block-size: 0; inline-size: 14px; block-size: 14px; margin: 0; accent-color: var(--acc); }
+
+    /* Indicator Inputs tab: tighter rows, smaller labels and fields. */
+    #iset .ipane > label { min-block-size: var(--is-row-height); gap: var(--sp-2); padding-block: var(--sp-0-5); font-size: var(--m-field-size); }
+    #iset .ipane :is(input[type=number], select, .ihex) { min-block-size: 0; block-size: var(--m-field-h); padding-inline: 6px; font-size: var(--m-field-size); }
+    #iset .icolor-toggle { min-block-size: 0; min-inline-size: 0; block-size: var(--m-field-h); padding-inline: 6px var(--sp-1); gap: 6px; font-size: var(--m-label-size); }
+    #iset .icolor-swatch { inline-size: 14px; block-size: 14px; }
+
+    /* Indicator Alerts tab: short text, ghost "Create" button instead of a large solid blue block. */
+    #iset .ialert-pane { gap: var(--sp-2); padding: var(--sp-2) 10px; }
+    #iset .ialert-conditions { gap: var(--sp-1); margin: 0; }
+    #iset .ialert-condition { gap: 6px; padding-block: var(--r-xs); padding-inline: var(--sp-2) var(--sp-1); font-size: var(--m-field-size); line-height: 1.25; }
+    #iset .ialert-condition span { color: var(--tx); }
+    #iset .ialert-condition button {
+        min-inline-size: 0; min-block-size: 0; block-size: 22px; padding-inline: 9px;
+        border: 1px solid var(--acc); border-radius: 11px; background: transparent; color: var(--acc-tx);
+        font-size: var(--m-label-size); font-weight: 600; letter-spacing: .01em;
+    }
+    #iset .ialert-condition button:hover { background: var(--acc); color: var(--tx-strong); }
+    #iset .ialert-existing { gap: 5px; padding-block-start: var(--sp-2); }
+    #iset .ialert-existing > b { color: var(--mu); font-size: var(--m-label-size); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    #iset .ialert-existing [data-ind-alert-list] { font-size: var(--m-label-size); }
+    #iset .ialert-existing-item { gap: 1px 6px; padding: var(--sp-1) 6px; }
+    #iset .ialert-existing-item button { min-inline-size: 0; min-block-size: 0; block-size: 22px; padding-inline: var(--sp-2); font-size: var(--m-label-size); }
+    #iset .if button { min-inline-size: 0; font-size: var(--m-label-size); }
+
+    /* Drawing settings (Inputs/Style tab of a line tool): smallest fonts, one aligned label | control grid. */
+    .dr-set .dr-sb { gap: var(--r-xs); padding: 6px 10px; }
+    .dr-set .dr-row { flex: none; grid-template-columns: 72px minmax(0, 1fr); gap: var(--r-xs) var(--sp-2); min-block-size: 28px; }
+    .dr-set .dr-row > span { font-size: var(--m-label-size); line-height: 1.2; overflow-wrap: normal; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+    .dr-set .dr-row :is(input:not([type=checkbox], [type=range]), select) { min-inline-size: 0; min-block-size: 0; block-size: var(--m-field-h); padding-inline: 6px; font-size: var(--m-field-size); }
+    .dr-set .dr-row textarea { min-block-size: 0; padding: var(--sp-1) 6px; font-size: var(--m-field-size); }
+    .dr-set .dr-row:has(.dr-color-control) > span { padding-block-start: 0; }
+    .dr-set .dr-row:has(.dr-color-control) { align-items: center; }
+    .dr-set .dr-cr input { min-block-size: 0; block-size: var(--m-field-h); font-size: var(--m-field-size); }
+    .dr-set .dr-lr { grid-template-columns: 14px minmax(0, 1fr) 30px; gap: 6px; }
+    .dr-set .dr-lr input[type=color] { min-inline-size: 0; min-block-size: 0; inline-size: 30px; block-size: 22px; padding: 0; }
+
+    /* Colour field: a compact chip in the control column; the palette opens as a full-width line under the row. */
+    .dr-set .dr-color-control { display: contents; }
+    .dr-set .dr-color-control .icolor-toggle {
+        grid-column: 2; min-inline-size: 0; min-block-size: 0; block-size: var(--m-field-h); padding-inline: var(--sp-1) 6px; gap: 6px;
+        font-size: var(--m-label-size);
+    }
+    .dr-set .dr-color-panel[hidden] { display: none; }
+    .dr-set .dr-color-panel:not([hidden]) { grid-column: 1 / -1; inline-size: 100%; max-inline-size: 100%; margin-block: var(--sp-0-5) var(--sp-1); }
+
+    /* Palette (shared by both windows): small square swatches in a tight 8-column grid, hex text hidden on phones. */
+    :is(#iset, .dr-set) :is(.icolor-panel, .dr-color-panel) { gap: 5px; padding: 6px; }
+    :is(#iset, .dr-set) .ipal { inline-size: min(100%, 168px); align-self: center; gap: var(--r-xs); margin: 0; }
+    :is(#iset, .dr-set) .ipal button.cp-sw { min-inline-size: 0; min-block-size: 0; block-size: auto; padding: 0; aspect-ratio: 1; justify-content: center; font-size: 0; }
+    :is(#iset, .dr-set) .ipal .cp-box { max-inline-size: none; inline-size: 100%; block-size: 100%; aspect-ratio: auto; }
+    :is(#iset, .dr-set) :is(.icolor-panel, .dr-color-panel) label,
+    :is(#iset, .dr-set) .iopacity { gap: 6px; font-size: var(--m-label-size); }
+    :is(#iset, .dr-set) .iopacity { grid-template-columns: auto minmax(0, 1fr) auto; }
+    :is(#iset, .dr-set) .iopacity input[type=range] { min-inline-size: 0; min-block-size: 0; block-size: var(--sp-4); }
+    :is(#iset, .dr-set) .iopacity output { min-inline-size: 28px; }
+    :is(#iset, .dr-set) :is(.icolor-panel, .dr-color-panel) .ihex { inline-size: 72px; block-size: var(--sp-6); min-block-size: 0; font-size: var(--m-label-size); }
+    .dr-set .dr-sf button { font-size: var(--m-label-size); }
+}
+
+/* Phone legend and number steppers (follow-up): the generic `(pointer: coarse)` minimum of 44px also hit the indicator legend buttons and
+   the stepper arrows, which made the legend huge and drew the arrows over the value. */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #lg { gap: var(--sp-0-5); font-size: 0.6875rem; }
+    .lh button { min-inline-size: 0; min-block-size: 0; inline-size: 26px; block-size: 20px; }
+    .lh button svg { inline-size: 11px; block-size: 11px; }
+    .lr { gap: var(--sp-1); padding-block: 1px; padding-inline: var(--sp-1); }
+    .lr b { max-inline-size: 9em; }
+    #lg .lb { gap: var(--sp-1); }
+    #lg .lb button { inline-size: 44px; block-size: 44px; padding: 0; font-size: 0.6875rem; }
+
+    #iset .num-step { --step-width: 22px; }
+    #iset .num-step-btn { min-inline-size: 0; min-block-size: 0; }
+    #iset .num-step-btn svg { inline-size: var(--sp-2); block-size: 5px; }
+    #iset .num-step > input[type=number] { padding-inline-end: calc(var(--step-width) * 2 + 6px); }
+}
+
+/* Phone follow-up 3: selected-drawing toolbar, "+" menu, drawing Alert tab and a narrower indicator number field. */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    /* Floating toolbar above a selected line: the smallest controls that still fit one phone width. */
+    .dr-fb { gap: 1px; padding: var(--sp-0-5); border-radius: 6px; }
+    .dr-fb :is(button, select) { min-inline-size: 0; min-block-size: 0; block-size: var(--sp-6); }
+    .dr-fb .dr-fbb { inline-size: var(--sp-6); padding: 0; }
+    .dr-fb .dr-fbb svg { inline-size: 13px; block-size: 13px; }
+    .dr-fb .icolor-toggle { inline-size: var(--sp-6); padding: 0; justify-content: center; }
+    .dr-fb .icolor-swatch { inline-size: 14px; block-size: 14px; }
+    .dr-fb select { appearance: none; -webkit-appearance: none; background-image: none; inline-size: 2.2em; padding: 0; font-size: 0.625rem; text-align: center; text-align-last: center; }
+    .dr-fb select[title="Line style"] { inline-size: 3.6em; }
+
+    /* "+" menu (Line / Alarm): content-sized, small rows. */
+    #ctx.ctx-compact { padding: 1px; border-radius: 6px; }
+    #ctx.ctx-compact button { min-block-size: 28px; padding-block: var(--sp-0-5); padding-inline: 10px; font-size: 0.75rem; }
+
+    /* Drawing Alert tab: same ghost 22px buttons as the indicator Alerts tab. */
+    .dr-set .dr-alert-pane { gap: 6px; padding: var(--sp-2) 10px; }
+    .dr-set .dr-alert-actions { gap: 5px; }
+    .dr-set .dr-alert-actions button {
+        min-inline-size: 0; min-block-size: 0; block-size: 22px; padding-inline: 9px;
+        border: 1px solid var(--acc); border-radius: 11px; background: transparent; color: var(--acc-tx);
+        font-size: 0.6875rem; font-weight: 600; letter-spacing: .01em; filter: none;
+    }
+    .dr-set .dr-alert-actions button:not(.primary) { border-color: var(--bd-strong); color: var(--tx); }
+    .dr-set .dr-alert-actions button:hover { background: var(--acc); color: var(--tx-strong); filter: none; }
+    .dr-set .dr-alert-actions button:not(.primary):hover { background: var(--pn-hover); }
+    .dr-set .dr-alert-state, .dr-set .dr-alert-item b, .dr-set .dr-alert-item span { font-size: 0.6875rem; }
+    .dr-set .dr-alert-item { padding: var(--sp-1) 6px; }
+}
+
+/* Phone follow-up 4: drawing-settings number fields (same layout as the indicator Inputs tab), chart alert delete icon, create-alert dialog. */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    /* Number fields in drawing settings: value box of fixed width on the right, stepper buttons side by side inside it. */
+    .dr-set .dr-row > .num-step { justify-self: end; inline-size: 88px; --step-width: 22px; }
+    .dr-set .dr-row > select { justify-self: end; inline-size: 104px; }
+    .dr-set .num-step-btns { flex-direction: row; inline-size: calc(var(--step-width) * 2); }
+    .dr-set .num-step-btn { min-inline-size: 0; min-block-size: 0; }
+    .dr-set .num-step-btn + .num-step-btn { border-block-start: 0; border-inline-start: 1px solid var(--bd); }
+    .dr-set .num-step-btn svg { inline-size: var(--sp-2); block-size: 5px; }
+    .dr-set .dr-row .num-step > input[type=number] { text-align: right; font-variant-numeric: tabular-nums; padding-inline-end: calc(var(--step-width) * 2 + 6px); /* the shared stepper rule names #iset, so only specific selector wins */ }
+    .dr-set .dr-lr > .num-step, .dr-set .dr-cr .num-step { --step-width: 20px; }
+    .dr-set .dr-lr > .num-step { inline-size: 92px; }
+
+    /* Delete icon on a chart price alert: a tiny, quiet chip; the invisible ::after keeps a finger-sized hit area. */
+    .al-chart-line-hover-tools { border-color: rgba(240, 185, 11, .28); border-radius: 5px; background: rgba(20, 24, 34, .88); box-shadow: 0 1px var(--sp-1) rgba(0, 0, 0, .3); }
+    .al-chart-line-hover-tools.touch button.al-chart-line-delete { position: relative; inline-size: 20px; block-size: 18px; min-inline-size: 0; min-block-size: 0; border-radius: var(--sp-1); color: var(--mu); }
+    .al-chart-line-hover-tools.touch button.al-chart-line-delete::after { content: ""; position: absolute; inset: -8px; }
+    .al-chart-line-delete svg { inline-size: 11px; block-size: 11px; }
+
+    /* Create / edit alert dialog: small buttons, small fields, small fonts. */
+    .al-create-backdrop { padding: 6px; font-size: 0.75rem; }
+    .al-create-backdrop .al-create-dialog { border-radius: 10px; }
+    .al-create-backdrop .al-create-head { padding: 6px 10px; gap: 6px; min-block-size: 0; }
+    .al-create-backdrop .al-create-head strong { font-size: 0.75rem; }
+    .al-create-backdrop .al-create-coin { padding-block: 1px; padding-inline: 6px; font-size: 0.6875rem; }
+    .al-create-backdrop .al-create-head .al-icon-btn { inline-size: var(--sp-6); block-size: var(--sp-6); min-inline-size: 0; min-block-size: 0; }
+    .al-create-backdrop .al-dialog-tabs { gap: var(--sp-3); padding-inline: 10px; }
+    .al-create-backdrop .al-dialog-tab { block-size: 28px; min-inline-size: 0; min-block-size: 0; padding-inline: var(--sp-0-5); font-size: 0.6875rem; }
+    .al-create-backdrop .al-create-body { gap: 6px; padding: var(--sp-2) 10px; }
+    .al-create-backdrop .al-create-field { grid-template-columns: minmax(0, 1fr); gap: var(--sp-0-5); min-block-size: 0; }
+    .al-create-backdrop .al-create-field > label { font-size: 0.6875rem; font-weight: 500; }
+    .al-create-backdrop .al-create-field select,
+    .al-create-backdrop .al-create-field input:not([type=checkbox]) { block-size: 26px; min-block-size: 0; padding-inline: 6px; border-radius: 5px; font-size: 0.75rem; }
+    .al-create-backdrop input[type=checkbox] { inline-size: 14px; block-size: 14px; min-inline-size: 0; min-block-size: 0; margin: 0; }
+    .al-create-backdrop .al-create-field:has(input[type=checkbox]) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .al-create-backdrop .al-type-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); }
+    .al-create-backdrop .al-type-choice { min-block-size: 0; block-size: 26px; padding-inline: 6px; gap: var(--sp-1); border-radius: 5px; }
+    .al-create-backdrop .al-type-glyph { font-size: 0.75rem; }
+    .al-create-backdrop .al-type-copy b { font-size: 0.6875rem; }
+    .al-create-backdrop .al-live-summary { gap: 1px; padding: 5px var(--sp-2); border-radius: 5px; }
+    .al-create-backdrop .al-live-summary-label { font-size: 0.5938rem; }
+    .al-create-backdrop .al-live-summary-text { font-size: 0.6875rem; line-height: 1.35; }
+    .al-create-backdrop .al-channel-row { gap: 6px; padding-block: 5px; }
+    .al-create-backdrop .al-channel-name { font-size: 0.75rem; }
+    .al-create-backdrop .al-channel-hint { font-size: 0.625rem; line-height: 1.25; }
+    .al-create-backdrop .al-chip, .al-create-backdrop .al-sound-preview { min-inline-size: 0; min-block-size: 0; block-size: 22px; padding-inline: 7px; font-size: 0.6875rem; }
+    .al-create-backdrop .al-sound-tools select { block-size: var(--sp-6); min-block-size: 0; font-size: 0.6875rem; }
+    .al-create-backdrop .al-message-preview { font-size: 0.6875rem; }
+    .al-create-backdrop .al-create-error { padding-inline: 10px; padding-block-end: var(--sp-0-5); font-size: 0.6875rem; }
+    .al-create-backdrop .al-create-footer { gap: 6px; padding: 6px 10px; }
+    .al-create-backdrop .al-create-footer button { min-inline-size: 0; min-block-size: 0; block-size: var(--sp-6); padding-inline: var(--sp-3); border-radius: var(--sp-3); font-size: 0.6875rem; }
+}
+
+/* Phone follow-up 5: every checkbox, alert list rows and the chart-type menu. */
+@media (max-width: 743px), (pointer: coarse) {
+    /* The generic 44px touch minimum made every checkbox huge. Switch-styled ones (#iset, .dr-row) set their own size with higher specificity. */
+    input[type=checkbox], input[type=radio] { min-inline-size: 0; min-block-size: 0; inline-size: 15px; block-size: 15px; margin: 0; }
+}
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    /* Alerts panel (active / inactive / history rows): compact, actions always stay inside the row. */
+    #alertPanel .al-alert-row { --al-select-size: 13px; --al-select-margin: 0px; --al-row-gap: 6px; padding-block: 5px; padding-inline: 10px var(--sp-2); }
+    #alertPanel .al-alert-row::before { inset-block: 6px; }
+    #alertPanel .al-row-main { gap: var(--al-row-gap); }
+    #alertPanel .al-row-select { inline-size: 13px; block-size: 13px; flex: none; margin: 0; }
+    #alertPanel .al-sym { font-size: 0.6875rem; }
+    #alertPanel .al-row-main .al-lvl { font-size: 0.6875rem; }
+    #alertPanel .al-kind { font-size: 0.625rem; }
+    #alertPanel .al-status { gap: var(--r-xs); font-size: 0.625rem; }
+    #alertPanel .al-status::before { inline-size: 5px; block-size: 5px; }
+    #alertPanel .al-title { margin-block-start: var(--sp-0-5); font-size: 0.6875rem; }
+    #alertPanel .al-meta { margin-block-start: var(--sp-0-5); font-size: 0.625rem; line-height: 1.3; }
+    #alertPanel .al-actions { gap: var(--r-xs); margin-block-start: var(--sp-1); max-inline-size: 100%; }
+    #alertPanel .al-actions button {
+        min-inline-size: 0; min-block-size: 0; block-size: 20px; padding-inline: 7px; border-radius: 10px;
+        font-size: 0.625rem; font-weight: 600; letter-spacing: .01em; line-height: 1;
+    }
+    #alertPanel .al-section-head { padding: 5px 10px var(--sp-1); font-size: 0.625rem; }
+    #alertPanel .al-count { min-inline-size: 0; padding-inline: 6px; }
+    #alertPanel .al-toolbar { padding: 5px var(--sp-2); }
+    #alertPanel .al-create-quick { block-size: var(--sp-6); min-block-size: 0; padding-inline: 9px; font-size: 0.6875rem; }
+    #alertPanel .al-filter-chip { min-block-size: 0; block-size: 22px; font-size: 0.625rem; }
+
+    /* Chart-type menu (Candles, Bars, ...): twelve short rows that fit without scrolling. */
+    #typemenu { min-inline-size: 0; max-block-size: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 120px); padding: var(--sp-0-5); }
+    #typemenu button { min-block-size: 0; block-size: 28px; padding-inline: 10px; gap: var(--sp-2); font-size: 0.75rem; }
+    #typemenu button .ct-ico { inline-size: var(--sp-4); block-size: var(--sp-4); }
+}
+
+}
+
+/* Mobile header normalization: one consistent icon size and evenly spaced
+   square controls. Keep the Indicators glyph from inheriting a 44px minimum. */
+@layer components {
+  @media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #bar {
+      display: flex;
+      flex-flow: row nowrap;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-x: auto;
+      gap: 0;
+      block-size: var(--bar-h, 48px);
+      min-block-size: var(--bar-h, 48px);
+      padding-inline: 0;
+      box-sizing: border-box;
+    }
+    /* Every header tool takes an equal share of the bar, so the row spans the whole width from edge to edge. */
+    #bar > button[id] {
+      display: inline-flex;
+      flex: 1 1 0;
+      inline-size: auto;
+      min-inline-size: 0;
+      max-inline-size: none;
+      block-size: 44px;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+    #bar > button[id] > svg:first-child { inline-size: 20px; block-size: 20px; }
+    #bar #btnInd { inline-size: auto; min-inline-size: 0; max-inline-size: none; padding: 0; }
+    #bar #btnInd span { display: none; }
+    #chartPlus { display: none; }
+    #bar #btnInd::before {
+      inline-size: 18px;
+      block-size: 18px;
+      flex: 0 0 18px;
+    }
+  }
+}
+
+
+
+/* Chart-type menu on phones: all 12 rows fit without scrolling. The shared menu rules (design-system.css, chart-settings.css)
+   force 44px touch rows and a 70dvh cap, so this lives in the components layer with an #main prefix to out-rank them.
+   Row height shrinks with the viewport height (never below 24px) and the menu never exceeds the space under the header. */
+@layer components {
+  @media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    /* One fluid search column and one fixed filter group, aligned to the list gutters. */
+    #side #hd {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+      gap: var(--sp-2); block-size: auto; padding-block: var(--sp-2);
+    }
+    #hd #searchWrap { grid-column: 1; grid-row: 1; min-inline-size: 0; max-inline-size: none; }
+    #hd #searchWrap #q {
+      box-sizing: border-box; inline-size: 100%; max-inline-size: none; block-size: 44px;
+      padding-inline: 34px 32px; background-position: 10px center; background-size: 16px;
+      border: 1px solid var(--bd); border-radius: var(--sp-3); font-size: max(16px, 1rem);
+    }
+    #hd #flt {
+      grid-column: 2; grid-row: 1; display: flex; align-items: stretch; gap: 0;
+      block-size: 44px; margin: 0; padding: 0; border: 1px solid var(--bd);
+      border-radius: var(--sp-3); background: var(--pn);
+    }
+    #hd #flt button {
+      display: grid; place-items: center; inline-size: 44px; min-inline-size: 0;
+      block-size: 100%; min-block-size: 0; padding: 0; border: 0; border-radius: var(--sp-3);
+    }
+    #hd #flt button.on { background: var(--acc-bg); box-shadow: inset 0 0 0 1px var(--acc); }
+    #hd #flt button.g { color: var(--up); }
+    #hd #flt button.r { color: var(--dn); }
+
+    /* Keep focused price fields at the iOS zoom threshold without disabling pinch zoom. */
+    .al-create-backdrop .al-create-field input[inputmode=decimal],
+    #alertPanel input.al-inline-price { font-size: max(16px, 1rem); }
+
+    #main #typemenu {
+      --type-row-height: clamp(24px, calc((100dvh - 190px) / 12), 34px);
+      min-inline-size: 0;
+      max-block-size: calc(100% - var(--bar-h, 48px) - var(--sp-2));
+      padding: var(--sp-0-5);
+    }
+    #main #typemenu button {
+      min-block-size: 0;
+      block-size: var(--type-row-height);
+      padding-block: 0;
+      padding-inline: 10px;
+      gap: var(--sp-2);
+      font-size: 0.75rem;
+    }
+  }
+}
+
+/* Mobile indicator-settings hardening. These rules intentionally live in the components layer because the shared
+   indicator controls are also in that layer; layout-layer declarations cannot override them in the cascade. */
+@layer components {
+  @media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #iset {
+      position: fixed;
+      inset: calc(var(--safe-top, 0px) + 8px) calc(var(--safe-right, 0px) + 8px) calc(var(--nav-b, 0px) + 8px) calc(var(--safe-left, 0px) + 8px);
+      box-sizing: border-box;
+      inline-size: min(300px, calc(100vw - var(--safe-left, 0px) - var(--safe-right, 0px) - 16px));
+      min-inline-size: 0;
+      max-inline-size: calc(100vw - var(--safe-left, 0px) - var(--safe-right, 0px) - 16px);
+      block-size: fit-content;
+      max-block-size: min(460px, calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - var(--nav-b, 0px) - 16px));
+      margin: auto;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #iset .ih, #iset .itabs, #iset .if { flex: 0 0 auto; min-inline-size: 0; }
+    #iset .ipane {
+      box-sizing: border-box;
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      min-block-size: 0;
+      inline-size: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-inline: 10px;
+    }
+    #iset .ipane > label {
+      box-sizing: border-box;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      min-inline-size: 0;
+      inline-size: 100%;
+      overflow: hidden;
+      font-size: .75rem;
+    }
+    #iset .ipane > label > :is(input[type=number], select, .icolor) {
+      box-sizing: border-box;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      inline-size: 88px;
+      justify-self: end;
+    }
+    #iset .icolor { min-inline-size: 0; max-inline-size: 100%; }
+    #iset .icolor-top, #iset .icolor-toggle { min-inline-size: 0; max-inline-size: 100%; }
+    #iset .icolor-toggle { box-sizing: border-box; inline-size: 88px; block-size: 30px; padding-inline: 6px; gap: 5px; font-size: .6875rem; }
+    #iset .icolor-toggle > :last-child { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #iset .icolor-swatch { flex: 0 0 14px; inline-size: 14px; block-size: 14px; }
+    #iset .icolor-panel:not([hidden]) {
+      box-sizing: border-box;
+      grid-column: 1 / -1;
+      inline-size: 100%;
+      max-inline-size: 100%;
+      min-inline-size: 0;
+      overflow: auto;
+    }
+    #iset .ipal { inline-size: min(100%, 168px); min-inline-size: 0; margin-inline: auto; }
+    #iset .iopacity { grid-template-columns: auto minmax(0, 1fr) auto; min-inline-size: 0; }
+    #iset .iopacity input[type=range] { box-sizing: border-box; min-inline-size: 0; inline-size: 100%; }
+    #iset .iopacity output { min-inline-size: 30px; text-align: end; }
+
+    /* Keep indicator boolean controls as horizontal pill switches, never square/circular controls. */
+    #iset input[type=checkbox] {
+      appearance: none; -webkit-appearance: none;
+      box-sizing: border-box;
+      position: relative;
+      display: block;
+      flex: 0 0 32px;
+      inline-size: 32px; min-inline-size: 32px; max-inline-size: 32px;
+      block-size: 18px; min-block-size: 18px; max-block-size: 18px;
+      margin: 0; padding: 0;
+      border: 0; border-radius: 999px;
+      background: var(--is-switch-off, #6b7080);
+      justify-self: end;
+    }
+    #iset input[type=checkbox]::after {
+      content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px;
+      inline-size: 12px; block-size: 12px; border-radius: 50%;
+      background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.35);
+      transform: none;
+    }
+    #iset input[type=checkbox]:checked { background: var(--acc); }
+    #iset input[type=checkbox]:checked::after { transform: translateX(14px); }
+    #iset .ialert-pane { box-sizing: border-box; min-inline-size: 0; inline-size: 100%; overflow-x: hidden; }
+    #iset .ialert-condition, #iset .ialert-existing-item { box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; }
+    #iset .ialert-condition span, #iset .ialert-existing-item span { min-inline-size: 0; overflow-wrap: anywhere; }
+    #iset .ialert-pane :is(input, select, button) { max-inline-size: 100%; }
+  }
+}

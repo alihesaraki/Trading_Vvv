@@ -1,0 +1,943 @@
+/* ==========================================================================
+   Unified design system — laptop / desktop (fine pointer, >= 744px wide)
+
+   One source of truth for control sizing, spacing, typography and the shared
+   panel structure (header / tabs / body / footer). It is loaded LAST so the
+   per-feature stylesheets keep their layout, while every dimension that must
+   be identical across Settings, Indicator, Drawing, Alert and Confirm windows
+   is defined here, once, through the --ds-* tokens.
+
+   Touch and phone sizing (44px targets, 16px fields) is intentionally left to
+   mobile.css and the per-feature touch blocks: only layout adapts to the
+   screen, never the visual language.
+
+   Rule of thumb when adding a control: use a --ds-* token, never a new number.
+   ========================================================================== */
+
+@layer components {
+
+@media (min-width: 744px) and (pointer: fine) {
+
+:root {
+    /* Surfaces */
+    --ds-surface: #1b1f2b;
+    --ds-field: #151924;
+    --ds-panel-shadow: 0 18px 48px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .35);
+
+    /* Control sizes: one height for every field, button, select and icon button */
+    --ds-ctl-h: 28px;
+    --ds-ctl-px: var(--sp-2);          /* field horizontal padding */
+    --ds-btn-px: var(--sp-3);          /* button horizontal padding */
+    --ds-radius: var(--r-md);          /* controls */
+    --ds-radius-panel: var(--r-xl);    /* windows and dialogs */
+    --ds-check: 16px;                  /* checkbox / radio */
+    --ds-switch-w: 36px;
+    --ds-switch-h: 20px;
+    --ds-icon: 16px;                   /* icons inside panels and floating toolbars */
+
+    /* Spacing scale used by panels (4px grid) */
+    --ds-gap: var(--sp-2);             /* between controls and rows */
+    --ds-gap-tight: var(--sp-1);       /* between buttons, tabs, chips */
+    --ds-pad-x: var(--sp-4);           /* horizontal padding of header, tabs, body, footer */
+    --ds-pad-y: var(--sp-3);           /* vertical padding of body */
+    --ds-row-h: 32px;                  /* label + control row */
+    --ds-head-h: 40px;
+    --ds-label-w: 112px;               /* label column of label/control grids */
+
+    /* Typography */
+    --ds-fs-title: var(--fs-base);     /* window titles */
+    --ds-fs-body: var(--fs-sm);        /* labels, values, menu items, tabs */
+    --ds-fs-small: var(--fs-xs);       /* buttons, helper and meta text */
+    --ds-fs-section: 0.6875rem;        /* section captions */
+    --ds-lh: 1.4;
+
+    /* Existing local tokens that must follow the system */
+    --rp-target: var(--ds-ctl-h);
+}
+
+/* ---- 1. Window shell: same frame, radius, surface and shadow --------------- */
+#iset,
+.dr-set,
+#pop,
+#alertPanel,
+.al-create-dialog,
+.cf-box {
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--ds-radius-panel);
+    background: var(--ds-surface);
+    box-shadow: var(--ds-panel-shadow);
+    color: var(--tx);
+    font-size: var(--ds-fs-body);
+    line-height: var(--ds-lh);
+}
+
+/* Compact windows share one width; form windows share another (tokens.css). */
+#iset,
+.dr-set { inline-size: min(var(--panel-width-compact), calc(100% - var(--sp-6))); }
+
+#iset {
+    --is-surface: var(--ds-surface);
+    --is-field: var(--ds-field);
+    --is-row-height: var(--ds-row-h);
+    --is-head-height: var(--ds-head-h);
+    --is-alert-field-height: var(--ds-ctl-h);
+    --is-control-width: 112px;
+    font-size: var(--ds-fs-body);
+}
+
+/* ---- 2. Header: height, padding, title and close button -------------------- */
+#iset .ih,
+.dr-sh,
+.st-head,
+.al-create-head {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gap);
+    min-block-size: var(--ds-head-h);
+    block-size: var(--ds-head-h);
+    padding: 0 var(--sp-2) 0 var(--ds-pad-x);
+    border-block-end: 1px solid var(--bd);
+    background: var(--ds-surface);
+}
+.al-create-head { justify-content: flex-start; }
+
+#iset .ih b,
+.dr-sh b,
+.st-head,
+.al-create-head strong {
+    color: var(--tx-strong);
+    font-size: var(--ds-fs-title);
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: var(--ds-lh);
+}
+.st-head { font-weight: 600; }
+.st-head > b { font-size: inherit; }
+.al-create-coin { font-size: var(--ds-fs-small); }
+
+/* Close / header icon buttons: one square control */
+#iset .ih button,
+.dr-x,
+.st-head button,
+.al-create-head .al-icon-btn,
+#alertPanel .al-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--ds-ctl-h);
+    min-inline-size: 0;
+    block-size: var(--ds-ctl-h);
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius);
+    background: transparent;
+    color: var(--ico);
+    font-size: var(--ds-fs-body);
+    line-height: 1;
+}
+#iset .ih button:hover,
+.dr-x:hover,
+.st-head button:hover,
+.al-create-head .al-icon-btn:hover,
+#alertPanel .al-icon-btn:hover,
+#alertPanel .al-icon-btn.active {
+    background: var(--pn-hover);
+    color: var(--tx-strong);
+}
+.al-create-head .al-icon-btn { margin-inline-start: auto; }
+
+/* ---- 3. Tabs: one strip, one tab geometry --------------------------------- */
+#iset .itabs,
+.dr-tabs,
+.al-dialog-tabs,
+#alertPanel .al-tabs {
+    align-items: center;
+    gap: var(--ds-gap-tight);
+    padding: var(--sp-1-5) var(--ds-pad-x);
+    border-block-end: 1px solid var(--bd);
+}
+#alertPanel .al-tabs { cursor: grab; }
+/* The grip graphic was designed for a taller strip; the shared strip needs no extra top room. */
+#alertPanel .al-tabs::before { display: none; }
+
+:is(.st-tabs button, .dr-tabs button, #iset .itabs button, .al-dialog-tab, #alertPanel .al-tab) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gap);
+    min-block-size: 0;
+    block-size: var(--ds-ctl-h);
+    padding: 0 var(--sp-2-5);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--mu);
+    font-size: var(--ds-fs-body);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+}
+:is(.st-tabs button, .dr-tabs button, #iset .itabs button, .al-dialog-tab, #alertPanel .al-tab):hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+}
+:is(.st-tabs button.on, .dr-tabs button.on, #iset .itabs button.on, .al-dialog-tab.on, #alertPanel .al-tab.selected) {
+    background: var(--pn-hover);
+    color: var(--tx);
+}
+.st-tabs button.on { box-shadow: inset var(--sp-0-75) 0 0 var(--acc); }
+/* Sidebar tabs stay a vertical rail: same item height, full-width items. */
+.st-tabs { padding: var(--sp-2); }
+.st-main { border-block-start: 0; }
+.st-tabs button { block-size: var(--ds-row-h); }
+.st-tabs button svg,
+.dr-fbb svg,
+#alertPanel .al-icon-btn svg { inline-size: var(--ds-icon); block-size: var(--ds-icon); }
+
+/* ---- 4. Body: padding, row rhythm, labels, section captions --------------- */
+.dr-sb,
+.st-pane,
+.al-create-body,
+.dr-alert-pane,
+#iset .ialert-pane {
+    gap: var(--ds-gap);
+    padding: var(--ds-pad-y) var(--ds-pad-x);
+}
+.dr-sb { min-block-size: 0; }
+#iset .ipane { padding: var(--sp-1) var(--ds-pad-x) var(--sp-2); }
+.dr-pts, .dr-lv { gap: var(--ds-gap); }
+
+.st-row {
+    min-block-size: var(--ds-row-h);
+    gap: var(--ds-pad-y);
+}
+.st-chk { gap: var(--ds-gap); }
+#iset .ipane > label {
+    min-block-size: var(--ds-row-h);
+    padding: 0;
+    gap: var(--ds-pad-y);
+}
+.dr-row {
+    grid-template-columns: var(--ds-label-w) minmax(0, 1fr);
+    gap: var(--ds-gap) var(--ds-pad-y);
+    min-block-size: var(--ds-ctl-h);
+}
+.al-create-field {
+    grid-template-columns: var(--ds-label-w) minmax(0, 1fr);
+    gap: var(--ds-pad-y);
+    min-block-size: var(--ds-ctl-h);
+}
+
+/* Labels */
+.dr-row > span,
+.al-create-field > label,
+#iset .ipane > label,
+.st-l,
+.al-channel-name,
+.al-indicator-param {
+    color: var(--tx-soft);
+    font-size: var(--ds-fs-body);
+    font-weight: 400;
+    line-height: var(--ds-lh);
+}
+#iset .ialert-pane > label { color: var(--tx-soft); font-size: var(--ds-fs-small); font-weight: 600; gap: var(--sp-1); }
+
+/* Helper / meta text */
+.dr-alert-state,
+.dr-alert-item span,
+.al-channel-hint,
+.al-create-hint,
+.al-create-error,
+.al-live-summary-text,
+#iset .ialert-error,
+#iset .ialert-existing [data-ind-alert-list] {
+    font-size: var(--ds-fs-small);
+    line-height: var(--ds-lh);
+}
+
+/* Section captions */
+.st-sec,
+.dr-cr-h > span,
+.dr-fh,
+#alertPanel .al-section-head,
+.al-live-summary-label,
+.al-preview-label {
+    color: var(--mu);
+    font-size: var(--ds-fs-section);
+    font-weight: 600;
+    letter-spacing: .06em;
+    line-height: var(--ds-lh);
+}
+.st-sec { margin: var(--ds-pad-y) 0 var(--sp-1); }
+.dr-cr > span { font-size: var(--ds-fs-small); }
+
+/* ---- 5. Fields: inputs, selects, colour chip -------------------------------- */
+#iset input[type=number],
+#iset select,
+#iset .ialert-pane :is(input[type=text], input[type=datetime-local], select),
+#iset .ihex,
+.dr-row input[type=number],
+.dr-row input[type=text],
+.dr-row input[type=datetime-local],
+.dr-row select,
+.dr-cr input,
+.dr-fb select,
+.dr-lr input[type=number],
+.st-pane select,
+.al-create-field select,
+.al-create-field input:not([type=checkbox]),
+.al-sound-tools select,
+.ihex,
+.candle-hex .ihex,
+#alertPanel .al-inline-price,
+.al-indicator-param input {
+    box-sizing: border-box;
+    block-size: var(--ds-ctl-h);
+    min-block-size: 0;
+    padding: 0 var(--ds-ctl-px);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--ds-radius);
+    background: var(--ds-field);
+    color: var(--tx);
+    font-size: var(--ds-fs-body);
+    font-weight: 400;
+    line-height: 1.2;
+    outline: 0;
+}
+#iset input[type=number],
+.al-create-field:has(input[inputmode=decimal]) input { font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--ds-fs-body); }
+#iset .ialert-pane :is(input, select) { inline-size: 100%; }
+
+.dr-row textarea,
+.al-create-body textarea,
+.dr-ta {
+    padding: var(--sp-1-5) var(--ds-ctl-px);
+    border-radius: var(--ds-radius);
+    background: var(--ds-field);
+    font-size: var(--ds-fs-body);
+    line-height: var(--ds-lh);
+}
+
+/* Colour chip button */
+#iset .icolor-toggle,
+.dr-color-control .icolor-toggle {
+    block-size: var(--ds-ctl-h);
+    padding: 0 var(--ds-ctl-px) 0 var(--sp-1-5);
+    border-radius: var(--ds-radius);
+    background: var(--ds-field);
+    font-size: var(--ds-fs-small);
+}
+#iset .icolor-swatch,
+.dr-color-control .icolor-swatch { inline-size: 18px; block-size: 18px; }
+#iset .icolor-panel { inset-block-start: calc(var(--ds-ctl-h) + var(--sp-1)); }
+.st-sw { inline-size: var(--ds-ctl-h); block-size: var(--ds-ctl-h); }
+input[type=color] { inline-size: var(--ds-ctl-h); block-size: var(--ds-ctl-h); border-radius: var(--ds-radius); }
+.dr-fb input[type=color] { inline-size: var(--ds-ctl-h); }
+
+/* Checkbox / radio: one size everywhere */
+.dr-row input[type=checkbox],
+.st-chk input,
+.al-channel-row input[type=checkbox],
+#alertPanel .al-row-select,
+input[type=radio] {
+    inline-size: var(--ds-check);
+    block-size: var(--ds-check);
+    margin: 0;
+    accent-color: var(--acc);
+}
+#alertPanel .al-alert-row { --al-select-size: var(--ds-check); }
+
+/* Toggle switch (indicator booleans) */
+#iset input[type=checkbox] {
+    inline-size: var(--ds-switch-w);
+    min-inline-size: 0;
+    block-size: var(--ds-switch-h);
+    min-block-size: 0;
+    border-radius: calc(var(--ds-switch-h) / 2);
+}
+#iset input[type=checkbox]::after {
+    inset-block-start: var(--sp-0-75);
+    inset-inline-start: var(--sp-0-75);
+    inline-size: calc(var(--ds-switch-h) - var(--sp-1-5));
+    block-size: calc(var(--ds-switch-h) - var(--sp-1-5));
+}
+#iset input[type=checkbox]:checked::after { transform: translateX(calc(var(--ds-switch-w) - var(--ds-switch-h))); }
+
+/* Segmented control and stepper follow the same height/radius */
+.scale-switch { border-radius: var(--ds-radius); }
+.scale-switch span { min-block-size: calc(var(--ds-ctl-h) - var(--sp-1)); }
+.num-step-btns { border-radius: 0 calc(var(--ds-radius) - 1px) calc(var(--ds-radius) - 1px) 0; }
+
+/* ---- 6. Buttons: one geometry, three emphases ------------------------------ */
+.st-foot button,
+.st-foot button.st-link,
+.dr-sf button,
+#iset .if button,
+.al-create-footer button,
+.cf-btn,
+.cf-pop-box .cf-btn,
+.al-popup-actions button,
+.al-sound-preview,
+.al-undo-action,
+.dr-alert-actions button,
+#iset .ialert-condition button,
+#iset .ialert-existing-item button,
+#alertPanel .al-actions button,
+#alertPanel .al-create-quick,
+#alertPanel .al-mark-read,
+#alertPanel .al-clear-log,
+#alertPanel .al-bulk-delete,
+#alertPanel .al-clear-selection,
+#alertPanel button.al-empty-create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-1-5);
+    box-sizing: border-box;
+    block-size: var(--ds-ctl-h);
+    min-block-size: 0;
+    padding: 0 var(--ds-btn-px);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--ds-radius);
+    background: transparent;
+    box-shadow: none;
+    color: var(--tx);
+    font-family: inherit;
+    font-size: var(--ds-fs-small);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+:is(.st-foot button, .dr-sf button, #iset .if button, .al-create-footer button, .cf-btn, .al-popup-actions button,
+    .al-sound-preview, .al-undo-action, .dr-alert-actions button, #iset .ialert-existing-item button,
+    #alertPanel .al-actions button, #alertPanel .al-mark-read, #alertPanel .al-clear-selection):hover:not(:disabled) {
+    background: var(--pn-hover);
+    color: var(--tx-strong);
+}
+
+/* Primary */
+.st-foot button.pri,
+.dr-sf .pri,
+.al-create-submit,
+.al-popup-actions .al-popup-open,
+.dr-alert-actions button.primary,
+#iset .ialert-condition button,
+#alertPanel .al-create-quick,
+#alertPanel button.al-empty-create {
+    border-color: var(--acc);
+    background: var(--acc);
+    color: #fff;
+}
+.st-foot button.pri:hover,
+.dr-sf .pri:hover,
+.al-create-submit:hover,
+.al-popup-actions .al-popup-open:hover,
+.dr-alert-actions button.primary:hover,
+#iset .ialert-condition button:hover,
+#alertPanel .al-create-quick:hover,
+#alertPanel button.al-empty-create:hover {
+    border-color: var(--acc-hover);
+    background: var(--acc-hover);
+    color: #fff;
+}
+
+/* Quiet (reset / dismiss / tertiary) */
+.st-foot button.st-link,
+.dr-sf button[data-a=def],
+.al-popup-actions .al-popup-dismiss {
+    border-color: transparent;
+    background: transparent;
+    color: var(--mu);
+}
+.st-foot button.st-link:hover,
+.dr-sf button[data-a=def]:hover,
+.al-popup-actions .al-popup-dismiss:hover { background: var(--pn-hover); color: var(--tx); }
+
+/* Destructive */
+.cf-danger,
+#alertPanel .al-actions .al-del,
+#alertPanel .al-clear-log,
+#alertPanel .al-bulk-delete { color: var(--al-danger-tx, var(--dn)); }
+.cf-danger { border-color: transparent; background: var(--dn); color: #fff; }
+.cf-danger:hover { background: #d92d3b; color: #fff; }
+#alertPanel .al-clear-log,
+#alertPanel .al-bulk-delete { border-color: rgba(242, 54, 69, .45); }
+#alertPanel .al-clear-log:hover:not(:disabled),
+#alertPanel .al-bulk-delete:hover:not(:disabled) { border-color: var(--dn); background: var(--al-danger-bg); }
+#alertPanel .al-actions .al-del { border-color: transparent; }
+
+/* Footer: same padding, divider, spacing; secondary on the left, confirmation on the right */
+.st-foot,
+.dr-sf,
+#iset .if,
+.al-create-footer {
+    box-sizing: border-box;
+    align-items: center;
+    gap: var(--ds-gap);
+    padding: var(--sp-2) var(--ds-pad-x);
+    border-block-start: 1px solid var(--bd);
+    background: var(--ds-surface);
+}
+.st-foot-minor { gap: var(--ds-gap-tight); }
+.cf-row { gap: var(--ds-gap); margin-block-start: var(--ds-pad-y); }
+.cf-box { padding: var(--ds-pad-y) var(--ds-pad-x); }
+.cf-title { font-size: var(--ds-fs-body); }
+.cf-text { font-size: var(--ds-fs-small); }
+.cf-pop-box { border-radius: var(--r-lg); }
+
+/* Rows of compact action buttons / chips */
+.dr-alert-actions,
+#alertPanel .al-actions { gap: var(--ds-gap-tight); }
+#alertPanel .al-filter-chip {
+    block-size: var(--ds-ctl-h);
+    padding: 0 var(--sp-2-5);
+    font-size: var(--ds-fs-small);
+}
+#alertPanel .al-toolbar { gap: var(--ds-gap-tight); padding: var(--ds-gap) var(--sp-3); }
+#alertPanel .al-search-wrap { inline-size: var(--ds-ctl-h); max-inline-size: var(--ds-ctl-h); block-size: var(--ds-ctl-h); }
+#alertPanel .al-search-wrap .al-icon-btn { flex-basis: var(--ds-ctl-h); }
+
+/* ---- 7. Floating drawing toolbar and left toolbar -------------------------- */
+.dr-fb {
+    gap: var(--ds-gap-tight);
+    padding: var(--sp-1);
+    border-radius: var(--r-lg);
+    box-shadow: var(--ds-panel-shadow);
+}
+.dr-fbb {
+    inline-size: var(--ds-ctl-h);
+    block-size: var(--ds-ctl-h);
+    padding: 0;
+    border-radius: var(--ds-radius);
+}
+.dr-fb select { font-size: var(--ds-fs-small); }
+.dr-b { inline-size: 32px; block-size: 32px; border-radius: var(--ds-radius); }
+
+/* Selection handles: one design for every drawing type */
+.dr-h { fill: var(--bg); stroke: var(--acc); stroke-width: 1.5; }
+.dr-h.lk { stroke: var(--mu); }
+
+/* ---- 8. Menus: one item height, padding and type scale --------------------- */
+#imenu,
+#typemenu,
+#ctx,
+.dr-fly,
+.dr-menu,
+#alertPanel .al-sort-menu,
+#alertPanel .al-more-menu {
+    padding: var(--sp-1);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
+}
+#imenu button,
+#typemenu button,
+#ctx button,
+.dr-fly button,
+.dr-menu button,
+#alertPanel .al-sort-option,
+#alertPanel .al-more-menu button,
+#alertPanel .al-menu-check,
+#alertPanel .al-filter-menu button.al-menu-check {
+    box-sizing: border-box;
+    min-block-size: var(--ds-ctl-h);
+    block-size: var(--ds-ctl-h);
+    padding-block: 0;
+    padding-inline: var(--sp-3);
+    gap: var(--ds-gap);
+    border-radius: var(--r-sm);
+    font-size: var(--ds-fs-body);
+    line-height: 1.2;
+}
+#imenu button,
+#typemenu button,
+#ctx button,
+.dr-fly button,
+.dr-menu button { block-size: auto; }
+#alertPanel .al-sort-option.al-sort-group-start,
+#alertPanel .al-menu-separated { block-size: calc(var(--ds-ctl-h) + var(--sp-1)); }
+#alertPanel .al-menu-check { padding-inline-start: var(--sp-7-5); }
+#alertPanel .al-filter-menu button.al-menu-check { padding-inline: var(--sp-2-5); }
+#alertPanel .al-sort-menu,
+#alertPanel .al-more-menu { padding-inline: 0; }
+
+/* ---- 9. Interaction states: hover, focus, disabled, error, loading ---------- */
+#iset :is(input[type=number], input[type=text], input[type=datetime-local], select, .ihex):hover,
+.dr-row :is(input, select, textarea):hover,
+.dr-cr input:hover,
+.st-pane select:hover,
+.al-create-field :is(input, select):hover,
+.al-create-body textarea:hover { border-color: var(--mu); }
+
+#iset :is(input[type=number], input[type=text], input[type=datetime-local], select, .ihex):focus-visible,
+.dr-row :is(input, select, textarea):focus-visible,
+.dr-cr input:focus-visible,
+.dr-fb select:focus-visible,
+.st-pane select:focus-visible,
+.al-create-field :is(input, select):focus-visible,
+.al-create-body textarea:focus-visible,
+.ihex:focus-visible {
+    border-color: var(--acc-tx);
+    outline: 2px solid var(--acc-tx);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+:is(.st-foot button, .dr-sf button, #iset .if button, .al-create-footer button, .cf-btn, .al-popup-actions button,
+    .dr-x, .st-head button, .dr-fbb, .dr-b, .st-tabs button, .dr-tabs button, .al-dialog-tab, #alertPanel .al-tab,
+    #alertPanel .al-icon-btn, #alertPanel button.al-empty-create, #alertPanel .al-create-quick):focus-visible {
+    outline: 2px solid var(--acc-tx);
+    outline-offset: 1px;
+}
+
+:is(.st-foot button, .dr-sf button, #iset .if button, .al-create-footer button, .cf-btn, .al-popup-actions button,
+    .dr-fbb, .dr-alert-actions button, #alertPanel .al-actions button, #alertPanel .al-create-quick):disabled,
+:is(input, select, textarea):disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+:is(input, select, textarea)[aria-invalid=true],
+.is-invalid { border-color: var(--dn); }
+:is(input, select, textarea)[aria-invalid=true]:focus-visible { outline-color: var(--dn); }
+
+:is(button, input, select)[aria-busy=true],
+.is-loading { cursor: progress; opacity: .6; pointer-events: none; }
+
+
+/* ---- 11. Header icons, watchlist toggle, indicator legend collapse -------------- */
+/* Every icon in the top bar shares one size; the 44px touch minimum only applies to touch layouts. */
+#bar > button svg,
+#bar #btnType .ct-ico { inline-size: 18px; block-size: 18px; }
+#bar #btnInd::before { inline-size: 18px; min-inline-size: 0; block-size: 18px; min-block-size: 0; }
+
+/* Watchlist show/hide: sized to sit inside the 38px watchlist header. */
+#side #btnWatch,
+body > #btnWatch {
+    inline-size: var(--ds-ctl-h);
+    min-inline-size: 0;
+    block-size: var(--ds-ctl-h);
+    min-block-size: 0;
+    margin: 0;
+}
+#btnWatch svg { inline-size: 18px; block-size: 18px; }
+body.watchlist-hidden > #btnWatch { inset-block-start: 5px; }
+
+/* Indicator legend collapse button: minimal chip. */
+.lh button {
+    inline-size: 20px;
+    min-inline-size: 0;
+    block-size: 14px;
+    min-block-size: 0;
+}
+.lh button svg { inline-size: 10px; block-size: 10px; }
+.lb button { min-inline-size: 20px; block-size: 20px; }
+
+/* Drawing settings colour rows: a compact chip like the indicator colour chip, not a full-width field. */
+.dr-color-control { inline-size: auto; justify-self: start; }
+.dr-color-control .icolor-toggle { align-self: flex-start; }
+.dr-color-panel { inline-size: 176px; }
+
+/* Alert manager: not resizable; its size follows the viewport so it fits every laptop screen. */
+#alertPanel {
+    resize: none;
+    inline-size: clamp(340px, 28vw, 420px);
+    block-size: clamp(320px, 72dvh, 640px);
+    max-inline-size: calc(100vw - var(--sp-6) - var(--safe-left) - var(--safe-right));
+    max-block-size: calc(100dvh - var(--sp-6) - var(--safe-top) - var(--safe-bottom));
+}
+
+/* Drawing settings: one alignment rule. Labels sit left and vertically centred on the control;
+   inputs fill the control column, chips and checkboxes start at its left edge. */
+.dr-set { text-align: start; }
+.dr-row { align-items: center; }
+.dr-row > span { display: flex; align-items: center; min-block-size: var(--ds-ctl-h); text-align: start; }
+.dr-row:has(.dr-color-control) { align-items: start; }
+.dr-row > :is(input[type=checkbox], .dr-color-control) { justify-self: start; align-self: center; }
+.dr-row:has(.dr-color-control) > .dr-color-control { align-self: start; }
+.dr-row :is(input, select, textarea) { text-align: start; }
+.dr-lr { justify-items: start; }
+.dr-lr > .num-step { inline-size: 100%; }
+.dr-lr input[type=checkbox] { justify-self: start; }
+
+/* Drawing settings rows: label on the left, one fixed-size control box on the right. Colour, text colour, width and style
+   share the same box, so every row has the same width, height and right edge. */
+.dr-set { --ds-dr-control-w: 112px; }
+.dr-row {
+    grid-template-columns: minmax(0, 1fr) var(--ds-dr-control-w);
+    align-items: center;
+    gap: var(--ds-gap) var(--ds-pad-y);
+}
+.dr-row.col { grid-template-columns: minmax(0, 1fr); }
+.dr-row:has(.dr-color-control) { align-items: center; }
+.dr-row > span { color: var(--tx-soft); }
+.dr-row > :is(input, select, .num-step, .dr-color-control) { inline-size: var(--ds-dr-control-w); justify-self: end; align-self: center; }
+.dr-row > input[type=checkbox] { inline-size: var(--ds-check); justify-self: end; }
+.dr-row .dr-color-control { inline-size: var(--ds-dr-control-w); }
+.dr-row :is(input, select) { text-align: start; }
+/* Colour chips look exactly like the indicator-settings chips (swatch + caption) and sit at the right edge. */
+.dr-row .dr-color-control { inline-size: auto; justify-self: end; }
+.dr-color-control .icolor-toggle {
+    inline-size: auto;
+    margin: 0;
+    padding: 0 var(--ds-ctl-px) 0 var(--sp-1-5);
+    gap: var(--sp-2);
+    font-size: var(--ds-fs-small);
+}
+.dr-color-control .icolor-swatch { inline-size: 18px; block-size: 18px; flex: none; }
+.dr-color-panel { inline-size: 176px; }
+/* Numbers and the line-style value are centred in their boxes. */
+.dr-row :is(input[type=number], select) { text-align: center; text-align-last: center; }
+
+/* Watchlist search: the input fills its wrapper so the clear button sits inside it
+   (forms.css is in a later cascade layer than watchlist.css and used to cap #q at 110px). */
+#searchWrap #q { block-size: var(--ds-ctl-h); }
+
+/* ---- 10. Compact windows on short laptop screens ---------------------------- */
+/* Windows scroll inside their own body, so header, tabs and footer stay reachable. */
+@media (max-height: 760px) {
+    :root { --ds-head-h: 36px; --ds-pad-y: var(--sp-2); }
+    #iset { max-block-size: calc(100dvh - var(--sp-6) - var(--safe-top) - var(--safe-bottom)); }
+    .dr-set { max-block-size: calc(100% - var(--sp-6)); inset-block-start: var(--sp-3); }
+}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #iset *,
+    .dr-set *,
+    #alertPanel *,
+    .al-create-dialog * { transition: none; animation: none; }
+}
+
+
+@media (min-width: 1024px) and (max-width: 1600px) and (pointer: fine) {
+    :root:not(.pane) { --dtb: 40px; }
+    .dr-tb { inline-size: var(--dtb); }
+    #bar #tfs button { font-size: 0.9375rem; }
+}
+
+/* Reserve actual space for the final column's arrow, rather than painting it past the edge. */
+#cols span[data-k=c]::after { width: auto; flex: none; }
+
+@media (min-width: 744px) and (pointer: fine) {
+    :is(#iset, .dr-set, .dr-fb) .icolor-toggle, button.st-sw {
+        position: relative; box-sizing: border-box; flex: none; overflow: hidden;
+        inline-size: 20px; block-size: 20px; min-inline-size: 20px; min-block-size: 20px;
+        padding: 0; gap: 0; font-size: 0; border: 0; border-radius: 4px;
+    }
+    :is(#iset, .dr-set, .dr-fb) .icolor-toggle > .icolor-swatch, button.st-sw > i {
+        position: absolute; inset: 0; box-sizing: border-box; inline-size: 100%; block-size: 100%;
+        margin: 0; border-radius: inherit; border: 0; box-shadow: inset 0 0 0 1px rgba(128,128,128,.45);
+    }
+    .dr-fb .icolor-toggle .dr-fb-label { display: none; }
+    :is(.icolor-toggle, .st-sw):is(:focus-visible, [aria-expanded=true]) { outline: 2px solid var(--acc); outline-offset: 2px; }
+}
+
+/* Let the input set the wrapper height and keep the clear control inside it. */
+#searchWrap { align-self: center; }
+#searchWrap #clearSearch {
+    box-sizing: border-box;
+    inline-size: min(26px, calc(100% - 8px));
+    block-size: min(26px, calc(100% - 4px));
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+}
+#searchWrap #q { inline-size: 100%; max-inline-size: none; padding-inline-end: 30px; }
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #searchWrap #q { padding-inline: 42px 34px; }
+}
+}
+
+
+
+/* Mobile polish — keep the drawing rail and its menus inside the chart viewport,
+   and use a genuinely compact alert manager on phone-sized screens. */
+@layer components {
+  @media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    /* The mobile tab bar replaces every watchlist hide/show affordance. */
+    #btnWatch, #bar #btnWatch, body > #btnWatch { display: none !important; }
+
+    /* Drawing tools: one compact, non-wrapping row; no page-level horizontal overflow. */
+    .dr-tb {
+      inset-inline: 0 !important;
+      inset-block: auto 0 !important;
+      display: none;
+      flex-flow: row nowrap;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 2px;
+      inline-size: 100%;
+      max-inline-size: 100%;
+      block-size: var(--tb-h, 44px);
+      padding: 2px max(4px, var(--safe-left)) 2px max(4px, var(--safe-right));
+      box-sizing: border-box;
+      overflow: hidden;
+      border-block-start: 1px solid var(--bd);
+      border-inline: 0;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+    body.m-tools .dr-tb { display: flex; }
+    .dr-tb .dr-b {
+      flex: 1 1 0;
+      inline-size: auto;
+      min-inline-size: 30px;
+      max-inline-size: 42px;
+      block-size: 38px;
+      min-block-size: 0;
+      border-radius: 7px;
+    }
+    .dr-tb .dr-b svg { inline-size: 18px; block-size: 18px; }
+    .dr-tb .dr-sep {
+      flex: 0 0 1px;
+      inline-size: 1px;
+      block-size: 22px;
+      margin: 0 1px;
+    }
+    .dr-fly {
+      min-inline-size: 0;
+      inline-size: min(224px, calc(100vw - var(--safe-left) - var(--safe-right) - 16px));
+      max-inline-size: calc(100vw - var(--safe-left) - var(--safe-right) - 16px);
+      max-block-size: min(52dvh, 360px);
+      box-sizing: border-box;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 9px;
+    }
+    .dr-fly button {
+      min-inline-size: 0;
+      min-block-size: 34px;
+      padding: 6px 9px;
+      gap: 8px;
+      font-size: 0.75rem;
+      white-space: normal;
+    }
+    .dr-fly button svg { flex: none; inline-size: 17px; block-size: 17px; }
+    .dr-fly em { font-size: 0.625rem; }
+    .dr-fh { padding: 6px 9px; font-size: 0.625rem; }
+    #cw, #main { min-inline-size: 0; max-inline-size: 100vw; overflow: hidden; }
+    body { overflow-x: clip; }
+
+    /* Smaller alert window and denser internal controls; the list remains the only scroll area. */
+    #alertPanel {
+      inline-size: min(276px, var(--room-w));
+      max-inline-size: min(276px, var(--room-w));
+      block-size: min(360px, var(--room-h), 58dvh);
+      max-block-size: min(360px, var(--room-h), 58dvh);
+      border-radius: 9px;
+    }
+    #alertPanel .al-tabs { gap: 12px; padding: 7px 10px 0; }
+    #alertPanel .al-tabs button {
+      min-block-size: 28px;
+      block-size: 28px;
+      padding: 3px 4px;
+      font-size: 0.6875rem;
+    }
+    #alertPanel .al-tabs .al-icon-btn,
+    #alertPanel .al-icon-btn {
+      inline-size: 28px;
+      min-inline-size: 28px;
+      block-size: 28px;
+      min-block-size: 28px;
+      padding: 4px;
+    }
+    #alertPanel .al-toolbar { gap: 5px; padding: 6px 9px; }
+    #alertPanel .al-search-wrap { inline-size: 28px; max-inline-size: 28px; block-size: 28px; }
+    #alertPanel .al-search-wrap .al-icon-btn { flex-basis: 28px; inline-size: 28px; min-inline-size: 28px; block-size: 28px; min-block-size: 28px; }
+    #alertPanel .al-search { min-inline-size: 0; font-size: 0.6875rem; }
+    #iset .if button[data-a=def],
+    .dr-set .dr-sf button[data-a=def],
+    #alertPanel button:is(.al-create-quick, .al-clear-log, .al-empty-create) {
+      box-sizing: border-box; flex: 0 0 auto; inline-size: fit-content; min-inline-size: 0;
+      block-size: 24px; min-block-size: 24px; padding: 0 7px;
+      font-size: .6875rem; line-height: 1.2; white-space: nowrap;
+    }
+    #ctx.rail-menu, .dr-menu.rail-menu {
+      box-sizing: border-box; inline-size: max-content; min-inline-size: 0; max-inline-size: calc(100vw - 8px);
+      padding: 3px; border-radius: 6px;
+    }
+    #ctx.rail-menu button, .dr-menu.rail-menu button {
+      block-size: 28px; min-block-size: 28px; padding: 0 8px; font-size: .75rem;
+    }
+    #alertPanel .al-quick-filters { gap: 5px; padding: 5px 9px 3px; }
+    #alertPanel .al-filter-chip { block-size: 22px; min-block-size: 22px; padding: 0 8px; font-size: 0.625rem; }
+    #alertPanel .al-section-head { padding: 5px 9px 3px; font-size: 0.625rem; }
+    #alertPanel .al-alert-row { padding: 5px 9px; }
+    #alertPanel .al-row-main { min-inline-size: 0; gap: 5px; }
+    #alertPanel .al-actions { gap: 4px; margin-block-start: 5px; }
+    #alertPanel .al-actions button {
+      min-inline-size: 0;
+      min-block-size: 22px;
+      block-size: 22px;
+      padding: 0 7px;
+      font-size: 0.625rem;
+    }
+    #alertPanel .al-title { font-size: 0.6875rem; }
+    #alertPanel .al-meta { font-size: 0.625rem; line-height: 1.3; }
+    #alertPanel .al-content {
+      display: block;
+      flex: 1 1 auto;
+      min-block-size: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    #alertPanel .al-list { min-inline-size: 0; max-inline-size: 100%; }
+    #alertPanel .al-alert-row { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+  }
+}
+
+
+/* ---- 12. Floating settings panels: fields are only as wide as their content ----
+   Indicator settings (#iset) and drawing settings (.dr-set) used to give every number / text / select a fixed
+   column width. With field-sizing: content the field grows and shrinks with its value (a select follows its
+   selected option). The block sits behind @supports, so browsers without field-sizing keep the fixed widths
+   above. Full-width fields (alert tab, stacked ".col" rows, HEX field) are deliberately left out. */
+@layer components {
+    @supports (field-sizing: content) {
+        .dr-set .dr-row:not(.col) { grid-template-columns: minmax(0, 1fr) auto; }
+
+        :is(#iset .ipane:not(.ialert-pane) > label, .dr-set .dr-row:not(.col)) > :is(input[type=number], input[type=text], input[type=datetime-local], select) {
+            field-sizing: content;
+            box-sizing: border-box;
+            inline-size: auto;
+            min-inline-size: 48px; /* keeps an empty or one-digit field easy to hit */
+            max-inline-size: 200px;
+            justify-self: end;
+        }
+    }
+}
+
+/* ---- 13. Watchlist text sizes ----------------------------------------------------
+   Symbol, price and change text and the column header share one size scale for every screen. Row heights stay as they
+   are because the virtual scroller measures them. The #list / #cols prefix out-ranks the older per-breakpoint rules in
+   watchlist.css and mobile.css, so this single block sets the sizes. */
+@layer components {
+    #cols { font-size: clamp(0.75rem, 1.6vw, 0.875rem); }
+    #list .row .nm { font-size: clamp(0.875rem, 1.9vw, 0.9375rem); }
+    #list .row .p { font-size: 0.9375rem; }
+    #list .row .c { font-size: 0.875rem; }
+    #list .row .nm.long { font-size: 0.8438rem; }
+    #list .row .nm.xlong { font-size: 0.8125rem; }
+    #list .row .nm .coin-badge { inline-size: clamp(14px, 2.5vw, 16px); block-size: clamp(14px, 2.5vw, 16px); }
+    #list .fl svg { inline-size: 12px; block-size: 12px; }
+
+    @media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+        #list .row .nm { font-size: 1rem; }
+        #list .row .p { font-size: 1.0625rem; }
+        #list .row .c { font-size: 0.9375rem; }
+        #list .row .nm.long { font-size: 0.8438rem; }
+        #list .row .nm.xlong { font-size: 0.8125rem; }
+    }
+
+    @media (max-width: 380px) {
+        #list .row .nm, #list .row .p { font-size: 0.9688rem; }
+        #list .row .c { font-size: 0.875rem; }
+        #list .row .nm.long { font-size: 0.8438rem; }
+        #list .row .nm.xlong { font-size: 0.8125rem; }
+    }
+}

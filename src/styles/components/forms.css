@@ -1,0 +1,62 @@
+@layer components {
+
+/* 7. Form controls --------------------------------------------------------- */
+/* Shared input chrome keeps watchlist search, inline edits and tool settings visually consistent. */
+#q,
+.sni,
+.ihex,
+.dr-fb select,
+.dr-row input[type=number],
+.dr-row input[type=text],
+.dr-row input[type=datetime-local],
+.dr-row select,
+.dr-row textarea {
+    padding: 5px var(--sp-2);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    outline: 0;
+}
+
+#q:focus,
+.sni:focus,
+.ihex:focus,
+.dr-fb select:focus,
+.dr-row input:focus,
+.dr-row select:focus,
+.dr-row textarea:focus {
+    border-color: var(--acc);
+}
+
+#q {
+    flex: 1 1 80px;
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: 110px;
+}
+
+#q:focus-visible,
+.sni:focus-visible,
+.ihex:focus-visible,
+.dr-fb select:focus-visible,
+.dr-row input:focus-visible,
+.dr-row select:focus-visible,
+.dr-row textarea:focus-visible {
+    box-shadow: 0 0 0 2px var(--acc-bg);
+}
+
+.dr-row input[type=checkbox] {
+    inline-size: var(--sp-4);
+    block-size: var(--sp-4);
+    accent-color: var(--acc);
+}
+
+input[type=color] {
+    inline-size: 42px;
+    block-size: var(--sp-6);
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+}

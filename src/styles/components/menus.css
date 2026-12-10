@@ -1,0 +1,124 @@
+@layer components {
+
+/* 6. Menus & popovers ------------------------------------------------------ */
+/* Menus share one surface treatment; their positioning and dismissal remain owned by the relevant JS controller. */
+#imenu,
+#ctx,
+#pop,
+#typemenu,
+.dr-fly,
+.dr-fb,
+.dr-set,
+.dr-menu {
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-lg);
+    background: var(--pn);
+    box-shadow: var(--shadow);
+}
+
+#imenu,
+#typemenu,
+#ctx,
+.dr-fly,
+.dr-menu {
+    display: flex;
+    flex-direction: column;
+    padding: var(--sp-1);
+}
+
+/* Shared menu item */
+#imenu button,
+#typemenu button,
+#ctx button,
+.dr-fly button,
+.dr-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    inline-size: 100%;
+    padding: 7px var(--sp-3);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    text-align: start;
+    white-space: nowrap;
+}
+
+#imenu button:hover,
+#typemenu button:hover,
+#ctx button:hover,
+.dr-fly button:hover,
+.dr-menu button:hover {
+    background: var(--pn-hover);
+}
+
+/* Constrain long menus to the viewport and keep wheel/touch scrolling inside the menu rather than the chart. */
+#imenu {
+    position: absolute;
+    inset-block-start: 42px;
+    inset-inline-start: var(--sp-2);
+    z-index: var(--z-menu);
+    inline-size: max-content;
+    max-inline-size: calc(100% - var(--sp-4));
+    max-block-size: min(70vh, 520px);
+    max-block-size: min(70dvh, 520px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+#ctx {
+    position: fixed;
+    z-index: var(--z-panel);
+    min-inline-size: 170px;
+}
+
+/* Minimal variant: exactly as wide as its longest label. */
+#ctx.ctx-compact {
+    min-inline-size: 0;
+    inline-size: max-content;
+    padding: var(--sp-0-5);
+    border-radius: var(--r-md, 6px);
+}
+#ctx.ctx-compact button {
+    padding: 5px var(--sp-2);
+    font-size: var(--fs-xs);
+}
+@media (hover: none), (pointer: coarse) {
+    #ctx.ctx-compact button { min-block-size: 44px; }
+}
+
+.dr-menu {
+    position: fixed;
+    z-index: var(--z-panel);
+}
+
+.dr-fly {
+    position: absolute;
+    z-index: var(--z-menu-hover);
+    min-inline-size: 250px;
+    max-block-size: 70%;
+    overflow: auto;
+}
+
+.dr-fh {
+    padding: var(--sp-1-5) var(--sp-3);
+    color: var(--mu);
+    font-size: 0.6875rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.dr-fly span {
+    flex: 1;
+}
+
+.dr-fly em {
+    margin-inline-start: auto;
+    color: var(--mu);
+    font-size: 0.6875rem;
+    font-style: normal;
+}
+
+}

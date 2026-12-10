@@ -1,0 +1,157 @@
+@layer layout {
+  /* 3. Top bar --------------------------------------------------------------- */
+  #main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* The toolbar is a single non-wrapping row; its children must shrink or scroll rather than push the chart below the viewport. */
+  #bar { 
+    overflow-x: auto; 
+    scrollbar-width: none; 
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: clamp(var(--sp-0-5), 0.8vw, var(--sp-2));
+    min-width: 0;
+    height: clamp(44px, 3.4vw, 54px);
+    padding: 0 clamp(6px, 1.2vw, var(--sp-5));
+    border-bottom: 1px solid var(--bd-strong);
+    background: linear-gradient(180deg, #182131, #121923);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  #bar button {
+    padding: clamp(var(--sp-1), 0.4vw, var(--sp-2)) clamp(var(--sp-1), 0.6vw, var(--sp-2));
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    font-weight: 500;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Log out sits at the far right of the header; the slot wrapper keeps it out of the per-tool icon sizing rules. */
+
+  #bar button:focus-visible { outline: 2px solid #9cbcff; outline-offset: -2px; }
+  #bar button:hover {
+    background: var(--pn-hover);
+  }
+
+  /* Keep the timeframe strip independently scrollable; the layered gradients hint at hidden items without extra controls. */
+  #tfs {
+    display: flex;
+    flex: 1 1 0;
+    gap: var(--sp-1);
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* scroll-shadow fade: shows there is more to scroll */
+    background:
+      linear-gradient(to right, var(--bg) 30%, transparent) left center / var(--sp-6) 100% no-repeat local,
+      linear-gradient(to left, var(--bg) 30%, transparent) right center / var(--sp-6) 100% no-repeat local,
+      linear-gradient(to right, rgba(0, 0, 0, .45), transparent) left center / var(--sp-3) 100% no-repeat scroll,
+      linear-gradient(to left, rgba(0, 0, 0, .45), transparent) right center / var(--sp-3) 100% no-repeat scroll;
+  }
+
+  #tfs::-webkit-scrollbar {
+    display: none;
+  }
+
+  #tfs button,
+  #btnType,
+  #btnInd {
+    flex: none;
+  }
+
+  #btnType {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: auto;
+    color: var(--tx);
+    min-width: 44px;
+  }
+
+  #btnType[aria-expanded="true"] { background: var(--pn-hover); }
+
+  #btnInd {
+    min-width: max-content;
+    min-height: 44px;
+  }
+
+  #tfs button.on {
+    background: var(--acc-bg);
+    color: #5b8cff;
+  }
+
+  #scaleWarning {
+    position: absolute;
+    z-index: var(--z-menu);
+    top: var(--sp-3);
+    left: 50%;
+    max-width: min(520px, calc(100% - var(--sp-6)));
+    transform: translateX(-50%);
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid #8b6a32;
+    border-radius: var(--r-md);
+    background: #2a2418;
+    color: #f0d49b;
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+    box-shadow: var(--shadow);
+  }
+
+  #scaleWarning[hidden] { display: none; }
+
+  .sep {
+    width: 1px;
+    height: clamp(var(--sp-4), 2vw, var(--sp-5));
+    margin: 0 clamp(var(--sp-0-5), 0.5vw, var(--sp-1));
+    background: var(--bd);
+  }
+
+  /* ========== TABLET BREAKPOINT (744px - 1023px) ========== */
+  @media (min-width: 744px) and (max-width: 1023px) {
+    #bar {
+      gap: clamp(var(--sp-0-5), 1vw, var(--sp-2));
+      padding: 0 clamp(8px, 1.5vw, 16px);
+    }
+    
+    #bar button {
+      padding: clamp(6px, 0.5vw, 10px) clamp(8px, 0.8vw, 12px);
+      font-size: clamp(0.875rem, 0.9vw, 0.9375rem);
+    }
+    
+    #btnReplay span { display: inline; }
+    #btnInd span { display: inline; }
+  }
+
+  /* ========== DESKTOP BREAKPOINT (1024px+) ========== */
+  @media (min-width: 1024px) {
+    #bar {
+      margin: 0;
+      align-self: stretch;
+      gap: clamp(var(--sp-1), 0.8vw, var(--sp-2));
+    }
+    
+    #bar button {
+      padding: var(--sp-2) var(--sp-2);
+      font-size: 0.875rem;
+    }
+    
+    #btnReplay span { display: inline; }
+    #btnInd span { display: inline; }
+  }
+}
+

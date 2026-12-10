@@ -1,0 +1,1056 @@
+{
+  "version": 1,
+  "description": "Machine-readable map from source modules to tests. docs/TEST_REGISTRY.md is generated from this file: edit this JSON, then run `npm run test:registry:write`.",
+  "unitTestGlob": "src/**/*.test.mjs",
+  "integrationTests": [
+    {
+      "file": "tests/integration/build-reproducible.test.mjs",
+      "purpose": "The build output equals the committed dist/ files and every bundle parses."
+    },
+    {
+      "file": "tests/integration/feature-boundaries.test.mjs",
+      "purpose": "Feature layers (core < ui < chart/data < alerts/watchlist/indicators/drawings/replay/multichart) must not depend upward or sideways."
+    },
+    {
+      "file": "tests/integration/integrity.test.mjs",
+      "purpose": "index.html CSP inline-script hashes match its inline scripts; LIB_INTEGRITY in assets/js/loader.js matches the vendored library."
+    },
+    {
+      "file": "tests/integration/loader.test.mjs",
+      "purpose": "Optional storage cannot block chart startup; late callbacks cannot start the app twice."
+    },
+    {
+      "file": "tests/integration/login-flow.test.mjs",
+      "purpose": "HTTP login, session recovery, logout and expired cookie rejection."
+    },
+    {
+      "file": "tests/integration/load-order.test.mjs",
+      "purpose": "Resolved static imports evaluate features before the APP_START signal; includes an early-import mutation and legacy scanner fixtures."
+    },
+    {
+      "file": "tests/integration/manifest-completeness.test.mjs",
+      "purpose": "Every production JS module is reachable from the esbuild entry; each stylesheet exists and is listed once."
+    },
+    {
+      "file": "tests/integration/module-boundaries.test.mjs",
+      "purpose": "Binance paths only in exchange.js, parent/contentWindow only in pane-bridge.js, websocket.js never names the alert engine."
+    },
+    {
+      "file": "tests/integration/pages-build.test.mjs",
+      "purpose": "The static GitHub Pages build has no sign-in gate, keeps the CSP, publishes no server-side or secret files, and its storage shim namespaces keys per site path."
+    },
+    {
+      "file": "tests/integration/registry-consistency.test.mjs",
+      "purpose": "tests/test-registry.json references only existing files, owns every source and test file, and TEST_REGISTRY.md is up to date."
+    },
+    {
+      "file": "tests/integration/skeleton.test.mjs",
+      "purpose": "index.html ships an inline-styled loading skeleton that the app removes on the first chart load or load error."
+    },
+    {
+      "file": "tests/integration/host-coupling.test.mjs",
+      "purpose": "src/drawings reads the app through window only in host.js, adapters read only published facades, indicators reach alerts only through alertsHost."
+    },
+    {
+      "file": "tests/integration/shared-state-guard.test.mjs",
+      "purpose": "No object literal in src/ repeats a key and no module shadows a field of the shared state at top level."
+    },
+    {
+      "file": "tests/integration/storage-keys.test.mjs",
+      "purpose": "Every store.get/set uses the KEYS registry in bootstrap.js; keys are unique, frozen and none is dead."
+    },
+    {
+      "file": "tests/integration/test-load-map.test.mjs",
+      "purpose": "Every source file a unit test really loads is covered by that test's dependency declaration in the registry."
+    },
+    {
+      "file": "tests/integration/test-selection.test.mjs",
+      "purpose": "The changed-file selector picks the documented tests for representative changes."
+    },
+    {
+      "file": "tests/integration/vendor-library.test.mjs",
+      "purpose": "The vendored chart library, its CDN URLs and SRI hash in assets/js/loader.js, and the API used in src/ all belong to the same Lightweight Charts version."
+    }
+  ],
+  "safetyNetTests": [
+    "tests/integration/build-reproducible.test.mjs"
+  ],
+  "changeRules": [
+    {
+      "id": "build-and-test-configuration",
+      "match": [
+        "package.json",
+        "scripts/manifest.mjs",
+        "scripts/build.mjs",
+        "scripts/build-min.mjs",
+        "scripts/check-integrity.mjs",
+        ".github/**",
+        "tests/helpers/**"
+      ],
+      "action": "full",
+      "reason": "Build, CI or shared test infrastructure changed: every test may be affected (full-suite policy)."
+    },
+    {
+      "id": "test-selection-tooling",
+      "match": [
+        "scripts/test-*.mjs",
+        "tests/test-registry.json",
+        "docs/TEST_REGISTRY.md"
+      ],
+      "action": "tests",
+      "tests": [
+        "tests/integration/registry-consistency.test.mjs",
+        "tests/integration/test-selection.test.mjs",
+        "tests/integration/test-load-map.test.mjs"
+      ],
+      "reason": "Test-selection tooling or registry changed: run the registry and selector checks only."
+    },
+    {
+      "id": "generated-bundles",
+      "match": [
+        "dist/**"
+      ],
+      "action": "tests",
+      "tests": [
+        "tests/integration/build-reproducible.test.mjs"
+      ],
+      "reason": "dist/ is generated; it must equal the build output. Never edit it by hand."
+    },
+    {
+      "id": "optional-storage-loader",
+      "match": [
+        "assets/js/loader.js"
+      ],
+      "action": "tests",
+      "tests": [
+        "tests/integration/loader.test.mjs",
+        "tests/integration/integrity.test.mjs",
+        "tests/integration/vendor-library.test.mjs"
+      ],
+      "reason": "Check startup deadlines and vendor integrity."
+    },
+    {
+      "id": "github-pages-build",
+      "match": [
+        "scripts/build-pages.mjs",
+        "assets/js/static-session.js"
+      ],
+      "action": "tests",
+      "tests": [
+        "tests/integration/pages-build.test.mjs"
+      ],
+      "reason": "The static Pages build derives index.html from the source page and publishes a fixed file list; check the output and the storage shim."
+    },
+    {
+      "id": "static-page-and-assets",
+      "match": [
+        "index.html",
+        "assets/**"
+      ],
+      "action": "manual",
+      "reason": "Check page behaviour manually in addition to the loader timeout tests. Automated checks: integrity.test.mjs (CSP hashes of index.html inline scripts, LIB_INTEGRITY in assets/js/loader.js) and vendor-library.test.mjs. If index.html inline scripts change, update their CSP hashes; then check the page in a browser (tests/e2e/smoke.e2e.cjs, manual)."
+    },
+    {
+      "id": "documentation",
+      "match": [
+        "**/*.md",
+        "docs/**",
+        ".gitignore"
+      ],
+      "action": "none",
+      "reason": "Documentation only."
+    }
+  ],
+  "modules": [
+    {
+      "id": "app-foundation",
+      "title": "App foundation (storage wrapper, constants, shared state)",
+      "bundle": "app",
+      "sources": [
+        "src/application.js",
+        "src/core/features.js",
+        "src/core/page-lifetime.js",
+        "src/core/bootstrap.js",
+        "src/core/events.js",
+        "src/core/state.js"
+      ],
+      "tests": [
+        "src/core/bootstrap.test.mjs",
+        "src/core/events.test.mjs"
+      ],
+      "dependsOn": [],
+      "related": [
+        "Every other app module reads these globals (store, log, API, TFS, sym, tf, data).",
+        "core/events.js is the event hub (appEvents / APP_EVENTS): the stream layer publishes prices, the alert engine subscribes. KEYS in bootstrap.js is the localStorage key registry."
+      ],
+      "runMoreWhen": "A global name or its meaning changes (store, log, PANE, TFS/TFMS, sym, tf, data, map): the change is a shared contract, so run the full suite and the e2e scripts.",
+      "notes": "bootstrap.js and events.js are unit-tested; state.js (startup restore of saved symbol/timeframe/colours) is not. Storage keys are enforced by tests/integration/storage-keys.test.mjs."
+    },
+    {
+      "id": "app-core-infra",
+      "title": "Shared infrastructure (HTTP layer, safe DOM helpers, observable app state)",
+      "bundle": "app",
+      "sources": [
+        "src/core/error-boundary.js",
+        "src/core/error-definitions.js",
+        "src/core/error-handler.js",
+        "src/core/error-monitor.js",
+        "src/core/http.js",
+        "src/core/dom.js",
+        "src/core/app-state.js"
+      ],
+      "tests": [
+        "src/core/http.test.mjs",
+        "src/core/error-handler.test.mjs",
+        "src/core/dom.test.mjs",
+        "src/core/app-state.test.mjs"
+      ],
+      "dependsOn": [],
+      "related": [
+        "http.js (getJ/http.getJSON) is the single JSON GET path: ok-check, timeout, retry/backoff, shared 418/429 cool-down. dom.js provides esc() and h().",
+        "app-state.js: appState get/set/subscribe/notify/batch. setSym() in state.js is the only writer of the active symbol; keys: sym, tickers."
+      ],
+      "runMoreWhen": "Request/response handling or HTML escaping changes: run the full suite.",
+      "notes": "Standalone: both files depend only on browser globals. h() is not unit-tested (needs a DOM)."
+    },
+    {
+      "id": "app-exchange",
+      "title": "Exchange adapter (Binance REST paths, stream names, frame envelope)",
+      "bundle": "app",
+      "sources": [
+        "src/core/exchange.js"
+      ],
+      "tests": [
+        "src/core/exchange.test.mjs"
+      ],
+      "dependsOn": [],
+      "related": [
+        "Used by app-history, app-chart-view, app-replay, app-market-data and app-alert-engine. Binance paths/suffixes may appear only here (tests/integration/module-boundaries.test.mjs)."
+      ],
+      "runMoreWhen": "A URL shape or stream name changes: run the e2e smoke test too, it exercises the real klines and websocket paths against mocks.",
+      "notes": "Builds URLs and names only; it does no I/O. Payload fields (raw kline arrays, x.e / x.k) are still read by their consumers."
+    },
+    {
+      "id": "app-time-format",
+      "title": "Chart time zone and time-axis formatting",
+      "bundle": "app",
+      "sources": [
+        "src/core/time-format.js"
+      ],
+      "tests": [
+        "src/core/time-format.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation"
+      ],
+      "related": [
+        "drawings-wall-time reads the global TZ defined here.",
+        "app-chart-view applies the axis formatters."
+      ],
+      "runMoreWhen": "The TZ / tzListeners contract changes: also run drawings-wall-time tests.",
+      "notes": "Zone fallback, axis/crosshair labels and setTimeZone are unit-tested; the chart wiring is covered by the browser e2e."
+    },
+    {
+      "id": "app-chart-view",
+      "title": "Chart creation, chart type, candle colours, background, fit, cache",
+      "bundle": "app",
+      "sources": [
+        "src/chart/color-palette.js",
+        "src/chart/candle-icon.js",
+        "src/chart/palette-targets.js",
+        "src/chart/chart.js",
+        "src/chart/chart-type.js",
+        "src/chart/candle-colors.js",
+        "src/chart/background.js",
+        "src/chart/fit.js",
+        "src/chart/cache.js"
+      ],
+      "tests": [
+        "src/chart/fit.test.mjs",
+        "src/chart/cache.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation",
+        "app-time-format",
+        "app-exchange"
+      ],
+      "related": [
+        "indicators-engine and drawings-controller use the global `chart` / series created here.",
+        "app-history draws into this chart."
+      ],
+      "runMoreWhen": "Chart or series creation changes: run the browser e2e scripts (charts are not unit-testable without a browser).",
+      "notes": "Fit, reset history loading and cache eviction are unit-tested. The browser smoke test exercises the Canvas price scale selector."
+    },
+    {
+      "id": "app-chart-chrome",
+      "title": "Price scale, countdown and chart header",
+      "bundle": "app",
+      "sources": [
+        "src/chart/price-scale.js",
+        "src/chart/countdown.js",
+        "src/chart/header.js"
+      ],
+      "tests": [
+        "src/chart/price-scale.test.mjs",
+        "src/chart/countdown.test.mjs",
+        "src/chart/header.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation",
+        "app-chart-view"
+      ],
+      "related": [
+        "docs/PRICE_SCALE.md describes the price-scale contract (native Normal / Logarithmic modes)."
+      ],
+      "runMoreWhen": "Price-scale mode handling changes: persisted drawing anchors must not be rewritten (see docs/PRICE_SCALE.md).",
+      "notes": "Unit tests cover price-scale mode rules, countdown formatting and the status line; canvas rendering still needs the browser e2e scripts."
+    },
+    {
+      "id": "app-history",
+      "title": "Candle history: initial load, older pages, sync, live updates, rollover",
+      "bundle": "app",
+      "sources": [
+        "src/data/candle-updates.js",
+        "src/data/history.js",
+        "src/data/history-sync.js",
+        "src/data/older-history.js",
+        "src/data/candle-rollover.js"
+      ],
+      "tests": [
+        "src/data/history-sync.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation",
+        "app-chart-view",
+        "app-chart-chrome",
+        "app-exchange"
+      ],
+      "related": [
+        "indicators-engine recomputes from `data` after history changes.",
+        "app-replay intercepts live bars."
+      ],
+      "runMoreWhen": "Request URLs, limits or payload parsing change: Binance contract must be rechecked manually (no contract tests exist).",
+      "notes": "Recovery races are checked with delayed REST replies and simulated live candles."
+    },
+    {
+      "id": "app-market-data",
+      "title": "Live market data: WebSocket, watchdog, tickers, daily open",
+      "bundle": "app",
+      "sources": [
+        "src/data/websocket.js",
+        "src/data/watchdog.js",
+        "src/data/market-caps.js",
+        "src/data/ticker-data.js",
+        "src/data/daily-open.js"
+      ],
+      "tests": [
+        "src/data/market-caps.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation",
+        "app-history",
+        "app-alert-engine",
+        "app-exchange"
+      ],
+      "related": [
+        "app-alert-engine receives every tick from here.",
+        "app-multichart switches inactive charts to the kline stream."
+      ],
+      "runMoreWhen": "Stream names, payload fields or back-off timing change: verify against Binance docs and the e2e scripts.",
+      "notes": "No unit tests yet (needs DOM/chart/WebSocket stubs or a browser). Verify with the browser e2e scripts or manually."
+    },
+    {
+      "id": "app-alert-conditions",
+      "title": "Alert rules (pure): bars, validation, price/drawing conditions, message text",
+      "bundle": "app",
+      "sources": [
+        "src/alerts/alert-conditions.js"
+      ],
+      "tests": [
+        "src/alerts/alert-conditions.test.mjs"
+      ],
+      "dependsOn": [],
+      "related": [
+        "drawings-registry: DRAWING_ALERT_TYPES must stay a subset of the registered drawing tool types."
+      ],
+      "runMoreWhen": "The { state, crossed } result shape or a condition id changes: also run alert-storage tests (they validate stored conditions) and check the alert UI / engine manually or with e2e.",
+      "notes": "Dependents (storage, engine, UI) are selected automatically through dependsOn."
+    },
+    {
+      "id": "app-alert-storage",
+      "title": "Alert persistence: whitelist sanitising, migration, quota-aware writes",
+      "bundle": "app",
+      "sources": [
+        "src/alerts/alert-storage.js"
+      ],
+      "tests": [
+        "src/alerts/alert-storage.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation",
+        "app-alert-conditions"
+      ],
+      "related": [
+        "app-alert-engine and app-alert-ui read and write alerts only through this module."
+      ],
+      "runMoreWhen": "A stored field, key name or schema version changes: add a migration test and run the alert e2e scripts; stored data of existing users must keep loading.",
+      "notes": ""
+    },
+    {
+      "id": "app-alert-engine",
+      "title": "Alert engine and leader-tab election",
+      "bundle": "app",
+      "sources": [
+        "src/alerts/alert-state.js",
+        "src/alerts/alert-log.js",
+        "src/alerts/alert-normalize.js",
+        "src/alerts/alert-indicator.js",
+        "src/alerts/alert-actions.js",
+        "src/alerts/alert-eval.js",
+        "src/alerts/alert-leader.js"
+      ],
+      "tests": [
+        "src/alerts/alert-eval.test.mjs",
+        "src/alerts/alert-indicator.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation",
+        "app-alert-conditions",
+        "app-alert-storage",
+        "app-exchange"
+      ],
+      "related": [
+        "indicators-engine feeds indicator alerts into it.",
+        "app-market-data delivers ticks."
+      ],
+      "runMoreWhen": "Evaluation or leader-election logic changes: run the alert e2e scripts (alert-engine.e2e.py, indicator-alerts.e2e.py) if present.",
+      "notes": "Verify leader-tab election with browser e2e checks."
+    },
+    {
+      "id": "app-alert-ui",
+      "title": "Alert dialog, list, notifications and sound",
+      "bundle": "app",
+      "sources": [
+        "src/ui/confirm-dialog.js",
+        "src/alerts/alert-common.js",
+        "src/alerts/alert-sound.js",
+        "src/alerts/alert-notify.js",
+        "src/alerts/dialog-controls.js",
+        "src/alerts/panel-elements.js",
+        "src/alerts/alert-dialog.js",
+        "src/alerts/alert-chart-lines.js",
+        "src/alerts/alert-panel-state.js",
+        "src/alerts/alert-toolbar.js",
+        "src/alerts/alert-rows.js",
+        "src/alerts/alert-panel-drag.js"
+      ],
+      "tests": [
+        "src/alerts/alert-panel-state.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation",
+        "app-alert-conditions",
+        "app-alert-storage",
+        "app-alert-engine"
+      ],
+      "related": [
+        "drawings-ui provides the icons used here."
+      ],
+      "runMoreWhen": "Dialog validation changes: it must keep using the same rules as app-alert-conditions.",
+      "notes": "Verify the rendered panel and dialogs in the browser."
+    },
+    {
+      "id": "app-watchlist",
+      "title": "Watchlist: core, sections, columns, panel, drag and drop",
+      "bundle": "app",
+      "sources": [
+        "src/watchlist/interactions.js",
+        "src/watchlist/core.js",
+        "src/watchlist/sections.js",
+        "src/watchlist/coin-logo-cache.js",
+        "src/watchlist/logo-atlas.js",
+        "src/watchlist/drag-drop.js",
+        "src/watchlist/columns.js",
+        "src/watchlist/panel.js"
+      ],
+      "tests": [
+        "src/watchlist/sections.test.mjs",
+        "src/watchlist/coin-logo-cache.test.mjs",
+        "src/watchlist/logo-atlas.test.mjs",
+        "src/watchlist/price-format.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation"
+      ],
+      "related": [
+        "app-multichart routes watchlist selection to the active chart."
+      ],
+      "runMoreWhen": "Persisted watchlist shape changes: migrate stored data.",
+      "notes": "Verify drag and drop in the browser."
+    },
+    {
+      "id": "app-ui-shell",
+      "title": "Context menu, toolbar, mobile navigation, startup",
+      "bundle": "app",
+      "sources": [
+        "src/ui/context-menu.js",
+        "src/chart/context-menu.js",
+        "src/chart/plus-button.js",
+        "src/ui/toolbar.js",
+        "src/data/symbol-switch.js",
+        "src/ui/mobile-nav.js",
+        "src/ui/number-typing-only.js",
+        "src/core/startup.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "app-foundation",
+        "app-chart-view",
+        "app-history"
+      ],
+      "related": [],
+      "runMoreWhen": "Startup order changes: run the full e2e set.",
+      "notes": "No unit tests yet (needs DOM/chart/WebSocket stubs or a browser). Verify with the browser e2e scripts or manually."
+    },
+    {
+      "id": "app-replay",
+      "title": "Bar replay",
+      "bundle": "app",
+      "sources": [
+        "src/replay/date-picker.js",
+        "src/replay/toolbar-position.js",
+        "src/replay/replay.js"
+      ],
+      "tests": [
+        "src/replay/replay.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation",
+        "app-chart-view",
+        "app-history",
+        "app-exchange"
+      ],
+      "related": [
+        "app-history (applyBar) is intercepted by replay."
+      ],
+      "runMoreWhen": "Live-bar interception changes: run the replay scenario in a browser.",
+      "notes": "No unit tests yet (needs DOM/chart/WebSocket stubs or a browser). Verify with the browser e2e scripts or manually."
+    },
+    {
+      "id": "app-pane-bridge",
+      "title": "Pane bridge (main page <-> pane iframe boundary)",
+      "bundle": "app",
+      "sources": [
+        "src/multichart/pane-bridge.js"
+      ],
+      "tests": [
+        "src/multichart/pane-bridge.test.mjs"
+      ],
+      "dependsOn": [
+        "app-foundation"
+      ],
+      "related": [
+        "Used by app-multichart (main page side) and pane-mode.js; the drawings bundle reads window.PaneBridge. It is the only code allowed to use `parent` / `contentWindow` (tests/integration/module-boundaries.test.mjs)."
+      ],
+      "runMoreWhen": "The host()/windowOf() contract changes: run the e2e smoke test, it boots a real pane iframe.",
+      "notes": "Unit-tested with fake parents and frames; the real cross-window behaviour is covered only by tests/e2e/smoke.e2e.py."
+    },
+    {
+      "id": "app-multichart",
+      "title": "Multi-chart (iframe panes) and pane mode",
+      "bundle": "app",
+      "sources": [
+        "src/multichart/multichart.js",
+        "src/multichart/pane-mode.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "app-foundation",
+        "app-market-data",
+        "app-pane-bridge"
+      ],
+      "related": [
+        "docs/ARCHITECTURE.md documents the storage-event sync contracts (timeframe, indicators, chart type, drawings)."
+      ],
+      "runMoreWhen": "A synchronised localStorage key changes: run tests/e2e/multichart.e2e.py if present.",
+      "notes": "No unit tests yet (needs DOM/chart/WebSocket stubs or a browser). Verify with the browser e2e scripts or manually."
+    },
+    {
+      "id": "indicators-kit",
+      "title": "Indicator kit and module registry (INDREG / INDKIT)",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/core/kit.js"
+      ],
+      "tests": [],
+      "dependsOn": [],
+      "related": [
+        "Reads app globals at call time: chart, map, sym."
+      ],
+      "runMoreWhen": "A helper signature changes: every indicator module is affected (selected through dependents).",
+      "notes": "No dedicated test file; exercised by the sma/ema/smma tests (which load it).",
+      "coveredByDependents": true
+    },
+    {
+      "id": "indicators-rsi-core",
+      "title": "RSI calculation core, smoothing family, divergence",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/shared/rsi-core.js"
+      ],
+      "tests": [
+        "src/indicators/shared/rsi-core.test.mjs"
+      ],
+      "dependsOn": [],
+      "related": [
+        "ma-base uses RSI_CORE.smooth for the smoothing line."
+      ],
+      "runMoreWhen": "Numeric behaviour changes: compare against TradingView values (docs/INDICATORS.md).",
+      "notes": ""
+    },
+    {
+      "id": "indicators-ma-base",
+      "title": "Moving-average factory shared by SMA / EMA / SMMA",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/shared/ma-base.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "indicators-kit",
+        "indicators-rsi-core"
+      ],
+      "related": [
+        "Visual parts (band fill, style) need a chart and are not unit-tested."
+      ],
+      "runMoreWhen": "Alert definitions or inputs change: also check the indicator alert dialog and docs/INDICATORS.md.",
+      "notes": "Covered by the sma/ema/smma tests through dependents.",
+      "coveredByDependents": true
+    },
+    {
+      "id": "indicators-sma",
+      "title": "SMA indicator",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/modules/sma.js"
+      ],
+      "tests": [
+        "src/indicators/modules/sma.test.mjs"
+      ],
+      "dependsOn": [
+        "indicators-kit",
+        "indicators-ma-base",
+        "indicators-rsi-core"
+      ],
+      "related": [],
+      "runMoreWhen": "",
+      "notes": ""
+    },
+    {
+      "id": "indicators-ema",
+      "title": "EMA indicator (anchored recursion)",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/modules/ema.js"
+      ],
+      "tests": [
+        "src/indicators/modules/ema.test.mjs"
+      ],
+      "dependsOn": [
+        "indicators-kit",
+        "indicators-ma-base",
+        "indicators-rsi-core"
+      ],
+      "related": [],
+      "runMoreWhen": "",
+      "notes": ""
+    },
+    {
+      "id": "indicators-smma",
+      "title": "SMMA / RMA indicator",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/modules/smma.js"
+      ],
+      "tests": [
+        "src/indicators/modules/smma.test.mjs"
+      ],
+      "dependsOn": [
+        "indicators-kit",
+        "indicators-ma-base",
+        "indicators-rsi-core"
+      ],
+      "related": [],
+      "runMoreWhen": "",
+      "notes": ""
+    },
+    {
+      "id": "indicators-rsi",
+      "title": "RSI indicator module",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/modules/rsi.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "indicators-kit",
+        "indicators-rsi-core"
+      ],
+      "related": [
+        "Divergence and smoothing maths live in indicators-rsi-core (tested)."
+      ],
+      "runMoreWhen": "Plot or alert wiring changes: check in a browser.",
+      "notes": "No unit tests yet (needs DOM/chart/WebSocket stubs or a browser). Verify with the browser e2e scripts or manually."
+    },
+    {
+      "id": "indicators-dmi",
+      "title": "DMI / ADX indicator",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/modules/dmi.js"
+      ],
+      "tests": [
+        "src/indicators/modules/dmi.test.mjs"
+      ],
+      "dependsOn": [
+        "indicators-kit"
+      ],
+      "related": [],
+      "runMoreWhen": "",
+      "notes": "Maths, markers and alerts are unit-tested; plot/style code needs a chart (browser)."
+    },
+    {
+      "id": "indicators-halftrend",
+      "title": "HalfTrend indicator",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/modules/halftrend.js"
+      ],
+      "tests": [
+        "src/indicators/modules/halftrend.test.mjs"
+      ],
+      "dependsOn": [
+        "indicators-kit"
+      ],
+      "related": [],
+      "runMoreWhen": "",
+      "notes": "Maths, markers and alerts are unit-tested; plot/style code needs a chart (browser)."
+    },
+    {
+      "id": "indicators-volume",
+      "title": "Volume indicator",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/modules/volume.js"
+      ],
+      "tests": [
+        "src/indicators/modules/volume.test.mjs"
+      ],
+      "dependsOn": [
+        "indicators-kit"
+      ],
+      "related": [],
+      "runMoreWhen": "",
+      "notes": "Maths, markers and alerts are unit-tested; plot/style code needs a chart (browser)."
+    },
+    {
+      "id": "indicators-engine",
+      "title": "Indicator engine: legend, series lifecycle, settings panel, menu, alert signals",
+      "bundle": "indicators",
+      "sources": [
+        "src/indicators/core/engine-settings-panel.js",
+        "src/indicators/core/engine-oscillator-drag.js",
+        "src/indicators/core/engine-menu.js",
+        "src/indicators/core/alert-signals.js",
+        "src/indicators/core/indicator-hit-testing.js",
+        "src/indicators/core/engine.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "indicators-kit"
+      ],
+      "related": [
+        "app-alert-engine consumes indicator alert signals.",
+        "app-multichart: indicators are synchronised between charts through the `inds` storage key."
+      ],
+      "runMoreWhen": "Saved indicator settings shape changes: stored `inds` data must keep loading.",
+      "notes": "No unit tests yet (needs DOM/chart/WebSocket stubs or a browser). Verify with the browser e2e scripts or manually."
+    },
+    {
+      "id": "drawings-host",
+      "title": "Drawings host adapter (the only window.* access of the drawings bundle)",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/host.js"
+      ],
+      "tests": [
+        "src/drawings/host.test.mjs"
+      ],
+      "dependsOn": [],
+      "related": [
+        "Reads facades published by app-alert-ui / the indicators bundle (window.IND).",
+        "drawings-ui and drawings-controller import it."
+      ],
+      "runMoreWhen": "",
+      "notes": ""
+    },
+    {
+      "id": "drawings-math",
+      "title": "Geometry and price-text helpers",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/core/math.js"
+      ],
+      "tests": [
+        "src/drawings/core/math.test.mjs"
+      ],
+      "dependsOn": [],
+      "related": [
+        "Used by tools (hit-testing) and controller gestures."
+      ],
+      "runMoreWhen": "",
+      "notes": ""
+    },
+    {
+      "id": "drawings-finance",
+      "title": "Position, measure, duration and Fibonacci maths",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/core/finance.js"
+      ],
+      "tests": [
+        "src/drawings/core/finance.test.mjs"
+      ],
+      "dependsOn": [],
+      "related": [],
+      "runMoreWhen": "",
+      "notes": ""
+    },
+    {
+      "id": "drawings-core-base",
+      "title": "Default style and shared tool helpers",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/core/types.js",
+        "src/drawings/core/tool-common.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "drawings-math"
+      ],
+      "related": [],
+      "runMoreWhen": "",
+      "notes": "Covered by the registry and store tests through dependents.",
+      "coveredByDependents": true
+    },
+    {
+      "id": "drawings-tools",
+      "title": "Drawing tool families (lines, fib, shapes, annotations, position, measure, volume profile)",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/tools/lines.js",
+        "src/drawings/tools/fib.js",
+        "src/drawings/tools/shapes.js",
+        "src/drawings/tools/annotations.js",
+        "src/drawings/tools/position.js",
+        "src/drawings/tools/measure.js",
+        "src/drawings/tools/volume-profile.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "drawings-math",
+        "drawings-finance",
+        "drawings-core-base"
+      ],
+      "related": [
+        "app-alert-conditions: alertable tool types.",
+        "drawings-ui: icons are keyed by tool icon names."
+      ],
+      "runMoreWhen": "A tool type, hotkey or stored prop is renamed: persisted drawings (dr:v1:<SYMBOL>) must still load.",
+      "notes": "Structure is validated by the registry tests (through dependents); rendering output (build()) is not unit-tested.",
+      "coveredByDependents": true
+    },
+    {
+      "id": "drawings-registry",
+      "title": "Tool registry (TABS / TOOLS / TOOL_MAP / GROUPS)",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/runtime/registry.js"
+      ],
+      "tests": [
+        "src/drawings/runtime/registry.test.mjs"
+      ],
+      "dependsOn": [
+        "drawings-math",
+        "drawings-finance",
+        "drawings-core-base",
+        "drawings-tools"
+      ],
+      "related": [],
+      "runMoreWhen": "",
+      "notes": ""
+    },
+    {
+      "id": "drawings-store",
+      "title": "DrawingStore: persistence, undo/redo, clipboard, z-order",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/runtime/store.js"
+      ],
+      "tests": [
+        "src/drawings/runtime/store.test.mjs"
+      ],
+      "dependsOn": [
+        "drawings-registry",
+        "drawings-math",
+        "drawings-finance",
+        "drawings-core-base",
+        "drawings-tools"
+      ],
+      "related": [
+        "app-foundation `store` is the storage adapter at runtime."
+      ],
+      "runMoreWhen": "Storage key or stored shape changes: add a migration test.",
+      "notes": ""
+    },
+    {
+      "id": "drawings-wall-time",
+      "title": "Wall-clock <-> epoch conversion in the chart time zone",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/ui/wall-time.js"
+      ],
+      "tests": [
+        "src/drawings/ui/wall-time.test.mjs"
+      ],
+      "dependsOn": [],
+      "related": [
+        "Reads the global TZ owned by app-time-format."
+      ],
+      "runMoreWhen": "",
+      "notes": ""
+    },
+    {
+      "id": "drawings-geometry-runtime",
+      "title": "Coordinate conversion and render primitives",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/runtime/coords.js",
+        "src/drawings/runtime/primitives.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "drawings-math"
+      ],
+      "related": [
+        "Depends on the chart / series (app-chart-view) at runtime."
+      ],
+      "runMoreWhen": "",
+      "notes": "No unit tests yet (needs DOM/chart/WebSocket stubs or a browser). Verify with the browser e2e scripts or manually."
+    },
+    {
+      "id": "drawings-controller",
+      "title": "Drawing controller: input, gestures, edit, render",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/runtime/controller-shared.js",
+        "src/drawings/runtime/svg-patch.js",
+        "src/drawings/runtime/controller.js",
+        "src/drawings/runtime/controller-input.js",
+        "src/drawings/runtime/controller-gestures.js",
+        "src/drawings/runtime/controller-edit.js",
+        "src/drawings/runtime/controller-render.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "drawings-store",
+        "drawings-registry",
+        "drawings-geometry-runtime",
+        "drawings-math",
+        "drawings-host"
+      ],
+      "related": [
+        "docs/DRAWINGS.md",
+        "Hit-testing relies on drawings-math."
+      ],
+      "runMoreWhen": "Hit-testing or gestures change: validate in a browser (docs/ARCHITECTURE.md refactoring constraints).",
+      "notes": "No unit tests yet (needs DOM/chart/WebSocket stubs or a browser). Verify with the browser e2e scripts or manually."
+    },
+    {
+      "id": "drawings-ui",
+      "title": "Drawing toolbar icons, panel, floating bar, settings window",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/ui/icons.js",
+        "src/drawings/ui/panel-shared.js",
+        "src/drawings/ui/panel.js",
+        "src/drawings/ui/panel-floating.js",
+        "src/drawings/ui/panel-settings.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "drawings-registry",
+        "drawings-wall-time",
+        "drawings-math",
+        "drawings-host"
+      ],
+      "related": [
+        "app-alert-ui reuses the icons."
+      ],
+      "runMoreWhen": "",
+      "notes": "No unit tests yet (needs DOM/chart/WebSocket stubs or a browser). Verify with the browser e2e scripts or manually."
+    },
+    {
+      "id": "drawings-entry",
+      "title": "Drawings entry point (wires store, controller, UI to the app)",
+      "bundle": "drawings",
+      "sources": [
+        "src/drawings/index.js"
+      ],
+      "tests": [],
+      "dependsOn": [
+        "drawings-store",
+        "drawings-controller",
+        "drawings-ui",
+        "drawings-registry"
+      ],
+      "related": [
+        "Multi-chart reloads the store on storage events for dr:v1:<symbol>."
+      ],
+      "runMoreWhen": "",
+      "notes": "No unit tests yet (needs DOM/chart/WebSocket stubs or a browser). Verify with the browser e2e scripts or manually."
+    },
+    {
+      "id": "styles",
+      "title": "Stylesheet partials (concatenated in manifest order)",
+      "bundle": "styles",
+      "sources": [
+        "src/styles/base/tokens.css",
+        "src/styles/base/breakpoints.css",
+        "src/styles/base/reset.css",
+        "src/styles/layout/topbar.css",
+        "src/styles/layout/chart.css",
+        "src/styles/layout/watchlist.css",
+        "src/styles/layout/responsive.css",
+        "src/styles/layout/mobile.css",
+        "src/styles/components/menus.css",
+        "src/styles/components/forms.css",
+        "src/styles/components/color-picker.css",
+        "src/styles/components/number-input.css",
+        "src/styles/components/confirm.css",
+        "src/styles/components/settings-tabs.css",
+        "src/styles/features/chart-settings.css",
+        "src/styles/features/drawings.css",
+        "src/styles/features/replay.css",
+        "src/styles/features/alerts.css",
+        "src/styles/features/multichart.css",
+        "src/styles/features/indicators.css"
+      ],
+      "tests": [],
+      "dependsOn": [],
+      "related": [],
+      "runMoreWhen": "Visual change: check in a browser. Rule order is behaviourally significant (cascade).",
+      "notes": "No unit tests are meaningful for CSS here; the build-reproducibility and manifest tests protect bundling."
+    }
+  ]
+}

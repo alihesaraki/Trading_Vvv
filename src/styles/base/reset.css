@@ -1,0 +1,61 @@
+/* 2. Base ------------------------------------------------------------------ */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  /* The app is a fixed, full-window workspace; individual panes own their scrolling instead of the document. */
+  html,
+  body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--tx);
+    font: 13px/1.2 var(--font);
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+  }
+
+  /* JS adds this during a resize gesture so text selection cannot compete with the pointer-driven divider. */
+  body.drag {
+    user-select: none;
+    cursor: col-resize;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 1px;
+  }
+}
+
+/* Respect the OS "reduce motion" setting everywhere */
+@media (prefers-reduced-motion: reduce) {
+  @layer base {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

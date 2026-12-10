@@ -1,0 +1,53 @@
+# Publishes the static build (npm run build:pages -> _pages/) to GitHub Pages.
+# One-time setup in the repository: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# The published site is PUBLIC and has no sign-in gate; see docs/GITHUB_PAGES.md.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Let a running deployment finish; a newer push waits instead of cancelling it half way.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build static site
+        run: npm run build:pages
+      # Gate on the checks that cover what is published. The full suite (npm test) is not a gate yet because it has
+      # known failures that predate this workflow; see docs/GITHUB_PAGES.md.
+      - name: Check published page and vendored library integrity
+        run: |
+          npm run check:integrity
+          node --test tests/integration/pages-build.test.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

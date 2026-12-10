@@ -1,0 +1,738 @@
+/* ==========================================================================
+   Drawing tools: SVG geometry, left toolbar, floating selection toolbar,
+   settings dialog, text annotations, and tool-specific cursors.
+   ========================================================================== */
+
+@layer components {
+
+/* SVG geometry is paint-only; pointer events are handled by the controller on the chart surface for consistent hit testing. */
+.dr-svg {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--dtb);
+    z-index: var(--z-base-mid);
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.dr-svg text {
+    pointer-events: none;
+}
+
+.dr-h {
+    fill: var(--bg);
+    stroke: var(--acc);
+    stroke-width: 2;
+}
+
+.dr-h.lk {
+    stroke: var(--mu);
+}
+
+/* Left toolbar ------------------------------------------------------------ */
+/* The left rail reserves --dtb pixels in chart layers; multichart moves one shared rail outside each cell. */
+.dr-tb {
+    position: absolute;
+    inset-block-start: 0;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    z-index: var(--z-dropdown);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(var(--sp-0-5), 0.8vw, var(--sp-1));
+    inline-size: var(--dtb);
+    padding: clamp(var(--sp-1-5), 1vw, var(--sp-2)) 0;
+    border-inline-end: 1px solid var(--bd);
+    background: var(--chart-bg, var(--bg));
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.dr-tb::-webkit-scrollbar {
+    display: none;
+}
+
+.dr-b {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: clamp(36px, 2vw, 40px);
+    block-size: clamp(36px, 2vw, 40px);
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-md);
+    background: none;
+    color: var(--ico);
+}
+
+.dr-b:hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+}
+
+.dr-b.on {
+    background: var(--acc-bg);
+    color: #5b8cff;
+}
+
+.dr-b:disabled {
+    background: none;
+    opacity: .3;
+    cursor: default;
+}
+
+.dr-b[data-badge]:not([data-badge=""])::after {
+    content: attr(data-badge);
+    position: absolute;
+    inset-block-start: var(--sp-0-5);
+    inset-inline-end: var(--sp-0-5);
+    color: #5b8cff;
+    font: 700 9px/10px var(--font);
+}
+
+.dr-sep {
+    flex: none;
+    inline-size: clamp(16px, 2vw, 20px);
+    block-size: 1px;
+    margin: var(--sp-1) 0;
+    background: var(--bd);
+}
+
+/* Floating toolbar for the selected drawing ------------------------------ */
+/* Selection actions follow the active drawing and stay separate from the persistent tool picker. */
+.dr-fb {
+    position: absolute;
+    z-index: var(--z-dropdown);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: var(--sp-1) var(--sp-1-5);
+}
+
+.dr-fb input[type=color] {
+    inline-size: 26px;
+}
+
+.dr-fb select {
+    padding: var(--sp-0-75);
+    font-size: 0.75rem;
+}
+
+.dr-fbb {
+    display: grid;
+    place-items: center;
+    padding: var(--sp-1);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--ico);
+}
+
+.dr-fbb:hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+}
+
+.dr-float-color {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.dr-float-color .dr-color-panel {
+    position: absolute;
+    inset-block-start: calc(100% + var(--sp-2));
+    inset-inline-start: 0;
+    z-index: var(--z-modal-backdrop);
+    inline-size: 178px;
+    box-shadow: var(--shadow);
+}
+
+.dr-hint {
+    position: absolute;
+    inset-block-end: 34px;
+    inset-inline-start: calc(var(--dtb) + var(--sp-2-5));
+    z-index: var(--z-dropdown);
+    padding: var(--sp-1-25) var(--sp-2-25);
+    border-radius: var(--r-sm);
+    background: rgba(42, 46, 57, .92);
+    color: var(--mu);
+    font-size: 0.75rem;
+    pointer-events: none;
+}
+
+.dr-ta {
+    position: absolute;
+    z-index: var(--z-menu);
+    min-inline-size: 160px;
+    padding: var(--sp-1-5);
+    border: 1px solid var(--acc);
+    border-radius: var(--r-sm);
+    background: var(--pn);
+    color: var(--tx);
+    outline: 0;
+    resize: both;
+}
+
+/* Drawing settings dialog ------------------------------------------------- */
+.dr-set {
+    position: absolute;
+    inset-block-start: 50px;
+    inset-inline-start: calc(var(--dtb) + 60px);
+    z-index: var(--z-menu);
+    display: flex;
+    flex-direction: column;
+    inline-size: 360px;
+    max-block-size: calc(100% - 90px);
+    color-scheme: dark;
+}
+
+@media (max-width: 500px) {
+  .dr-set {
+    inline-size: 280px;
+  }
+}
+
+@media (max-width: 380px) {
+  .dr-set {
+    inline-size: 240px;
+  }
+}
+
+/* close (X): same muted, flat look as the Settings window; no bright default button background */
+.dr-x {
+    display: grid;
+    place-items: center;
+    inline-size: var(--sp-7);
+    block-size: var(--sp-7);
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--mu);
+    font-size: 0.875rem;
+    line-height: 1;
+}
+
+.dr-x:hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+}
+
+/* Style / Coordinates tabs ------------------------------------------------ */
+.dr-tabs {
+    display: flex;
+    gap: var(--sp-1);
+    padding: 0 var(--sp-3);
+    border-block-end: 1px solid var(--bd);
+}
+
+.dr-tabs button {
+    margin-block-end: -1px;
+    padding: var(--sp-2) var(--sp-2-5);
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--mu);
+}
+
+.dr-tabs button:hover {
+    color: var(--tx);
+}
+
+.dr-tabs button.on {
+    border-block-end-color: var(--acc);
+    color: var(--tx);
+}
+
+.dr-sh,
+.dr-sf {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--sp-2-5) var(--sp-3);
+}
+
+.dr-sh {
+    align-items: center;
+    border-block-end: 1px solid var(--bd);
+}
+
+.dr-sf {
+    border-block-start: 1px solid var(--bd);
+}
+
+.dr-sb {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    overflow: auto;
+}
+
+.dr-sf button {
+    padding: var(--sp-1-5) var(--sp-3);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--sp-1-25);
+    background: var(--pn-hover);
+}
+
+.dr-sf button:hover {
+    background: var(--bd-strong);
+}
+
+.dr-sf .pri {
+    border-color: var(--acc);
+    background: var(--acc);
+    color: #fff;
+}
+
+.dr-sf .pri:hover {
+    background: var(--acc-hover);
+}
+
+/* settings rows: fixed label column + control column, so every row lines up */
+.dr-row {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--sp-1-5) var(--sp-3);
+}
+
+.dr-row > span {
+    color: var(--mu);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dr-row > input[type=checkbox] {
+    justify-self: start;
+}
+
+.dr-row.col {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+}
+
+.dr-row:has(.dr-color-control) {
+    align-items: start;
+}
+
+.dr-row:has(.dr-color-control) > span {
+    padding-block-start: var(--sp-1-5);
+}
+
+.dr-row input[type=number],
+.dr-row input[type=text],
+.dr-row input[type=datetime-local],
+.dr-row select {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: none;
+    min-inline-size: 0;
+}
+
+.dr-row textarea {
+    inline-size: 100%;
+    max-inline-size: none;
+}
+
+/* coordinates table ------------------------------------------------------- */
+.dr-pts {
+    padding-block-end: var(--sp-1);
+}
+
+.dr-cr {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1.55fr);
+    align-items: center;
+    gap: var(--sp-1-5);
+    margin-block-end: var(--sp-1-5);
+}
+
+.dr-cr > span {
+    color: var(--mu);
+    font-size: 0.75rem;
+}
+
+.dr-cr-h > span {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.dr-cr input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--sp-1-25) var(--sp-1-5);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    color: var(--tx);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    outline: 0;
+}
+
+.dr-cr input:focus {
+    border-color: var(--acc);
+}
+
+.dr-lr {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-block-end: var(--sp-1);
+}
+
+.dr-lr input[type=number] {
+    inline-size: 80px;
+}
+
+/* Cursors while a tool is active ------------------------------------------ */
+#cw.dr-draw,
+#cw.dr-draw * {
+    cursor: crosshair !important;
+}
+
+#cw.dr-erase,
+#cw.dr-erase * {
+    cursor: not-allowed !important;
+}
+
+#cw.dr-move,
+#cw.dr-move * {
+    cursor: move !important;
+}
+
+#cw.dr-handle,
+#cw.dr-handle * {
+    cursor: pointer !important;
+}
+
+/* Tablet breakpoint (744px - 1023px) */
+@media (min-width: 744px) and (max-width: 1023px) {
+    .dr-tb {
+        gap: clamp(var(--sp-0-5), 0.7vw, var(--sp-1));
+        padding: clamp(var(--sp-1-5), 1.5vw, var(--sp-2)) 0;
+    }
+    
+    .dr-b {
+        inline-size: clamp(36px, 2.2vw, 40px);
+        block-size: clamp(36px, 2.2vw, 40px);
+    }
+    
+    .dr-sep {
+        inline-size: clamp(14px, 1.5vw, 18px);
+    }
+}
+
+/* Desktop breakpoint (1024px+) */
+@media (min-width: 1024px) {
+    .dr-tb {
+        gap: var(--sp-1);
+        padding: var(--sp-2) 0;
+    }
+    
+    .dr-b {
+        inline-size: 40px;
+        block-size: 40px;
+    }
+    
+    .dr-sep {
+        inline-size: 20px;
+    }
+}
+
+/* Keep Indicators beside the timeframe buttons on laptop/desktop.
+   The mobile rules below intentionally retain the current flexible layout. */
+@media (min-width: 744px) {
+    #tfs {
+        flex: 0 1 auto;
+        inline-size: max-content;
+        max-inline-size: calc(100% - 140px);
+    }
+
+    #btnType {
+        margin-inline-start: 0;
+    }
+
+    #btnInd {
+        margin-inline-start: 0;
+    }
+}
+
+
+/* Tool settings window: clean, evenly spaced layout ----------------------- */
+.dr-set {
+    inline-size: min(var(--panel-width-compact), 100%);
+    border-radius: var(--sp-2-5);
+    font-size: 0.8125rem;
+}
+
+.dr-sh {
+    padding: var(--sp-3) var(--sp-2) var(--sp-3) var(--sp-4);
+    border-block-end: 0;
+    font-size: 0.9375rem;
+}
+
+.dr-sh b {
+    font-weight: 600;
+}
+
+.dr-tabs {
+    padding: 0 var(--sp-4);
+    gap: var(--sp-4);
+}
+
+.dr-tabs button {
+    padding: var(--sp-2) var(--sp-0-5);
+    font-weight: 500;
+}
+
+.dr-sb {
+    gap: var(--sp-2-5);
+    padding: var(--sp-4);
+}
+
+.dr-row {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: var(--sp-2) var(--sp-3);
+    min-block-size: 30px;
+}
+
+.dr-row > span {
+    font-size: 0.7813rem;
+}
+
+.dr-row input[type=number],
+.dr-row input[type=text],
+.dr-row input[type=datetime-local],
+.dr-row select {
+    block-size: 30px;
+    padding: 0 var(--sp-2);
+    font-size: 0.7813rem;
+}
+
+.dr-row textarea {
+    padding: var(--sp-1-5) var(--sp-2);
+}
+
+.dr-row > input[type=checkbox] {
+    justify-self: start;
+    margin: 0;
+}
+
+.dr-color-control {
+    inline-size: 100%;
+}
+
+.dr-color-control .icolor-toggle {
+    align-self: stretch;
+    block-size: 30px;
+    margin: 0;
+    padding: 0 var(--sp-2);
+    background: var(--bg);
+    font-size: 0.7813rem;
+}
+
+.dr-row:has(.dr-color-control) > span {
+    padding-block-start: var(--sp-1-5);
+}
+
+.dr-color-panel .ipal {
+    inline-size: 100%;
+}
+
+/* levels list (Fibonacci etc.): checkbox | value | colour ----------------- */
+.dr-lv {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1-5);
+}
+
+.dr-lr {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0;
+}
+
+/* coordinates tab --------------------------------------------------------- */
+.dr-pts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: 0;
+}
+
+.dr-cr {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--sp-2);
+    margin: 0;
+}
+
+.dr-cr input {
+    block-size: 30px;
+    padding: 0 var(--sp-2);
+}
+
+.dr-cr-h > span {
+    font-size: 0.6875rem;
+}
+
+/* footer ------------------------------------------------------------------ */
+.dr-sf {
+    align-items: center;
+    padding: var(--sp-2-5) var(--sp-4);
+}
+
+.dr-sf button {
+    block-size: 30px;
+    padding: 0 var(--sp-3);
+    font-size: 0.7813rem;
+}
+
+.dr-sf button[data-a=def] {
+    border-color: transparent;
+    background: transparent;
+    color: var(--mu);
+}
+
+.dr-sf button[data-a=def]:hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+}
+
+.dr-sf .pri {
+    padding: 0 var(--sp-4);
+    font-weight: 600;
+}
+
+/* price-only coordinates (line tools) ------------------------------------- */
+.dr-pts.no-time .dr-cr {
+    grid-template-columns: 40px minmax(0, 1fr);
+}
+
+/* V5 drawing settings alert tab ------------------------------------------- */
+.dr-alert-pane { 
+    display: flex; 
+    flex-direction: column; 
+    gap: var(--sp-3); 
+    padding: var(--sp-3) var(--sp-3); 
+    overflow: auto; 
+}
+
+.dr-alert-state { 
+    color: var(--mu); 
+    font-size: 0.6875rem; 
+}
+
+.dr-alert-actions { 
+    display: flex; 
+    gap: var(--sp-1-75); 
+    flex-wrap: wrap; 
+}
+
+.dr-alert-actions button { 
+    min-block-size: 34px; 
+    padding: 0 var(--sp-2-75); 
+    border: 1px solid var(--bd-strong); 
+    border-radius: var(--sp-1-5); 
+    background: var(--pn-hover); 
+    color: var(--tx); 
+    font-size: 0.7188rem; 
+    font-weight: 600; 
+    cursor: pointer; 
+}
+
+.dr-alert-actions button.primary { 
+    border-color: var(--acc); 
+    background: var(--acc); 
+    color: #fff; 
+}
+
+.dr-alert-actions button:hover { 
+    filter: brightness(1.12); 
+}
+
+.dr-alert-list { 
+    display: flex; 
+    flex-direction: column; 
+    gap: var(--sp-1-5); 
+}
+
+.dr-alert-item { 
+    padding: var(--sp-2-25) var(--sp-2-5); 
+    border: 1px solid var(--bd); 
+    border-radius: var(--sp-1-75); 
+    background: rgba(255, 255, 255, .025); 
+}
+
+.dr-alert-item b { 
+    display: block; 
+    color: var(--tx); 
+    font-size: 0.7188rem; 
+}
+
+.dr-alert-item span { 
+    display: block; 
+    margin-block-start: var(--sp-0-75); 
+    color: var(--mu); 
+    font-size: 0.6875rem; 
+}
+
+@media (max-width: 700px) { 
+    .dr-alert-pane { 
+        padding-block-end: var(--sp-3); 
+    } 
+    
+    .dr-alert-actions button { 
+        min-block-size: 40px; 
+    } 
+}
+
+} /* @layer components */
+
+@layer components {
+  .dr-set {
+    box-sizing: border-box;
+    max-inline-size: min(360px, calc(100vw - 24px));
+    max-block-size: min(720px, calc(100% - 16px));
+  }
+}
+
+/* Mobile drawing rail: keep these overrides in the components layer so they
+   win over the base .dr-tb declarations (the layout layer has lower priority). */
+@layer components {
+  @media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    .dr-tb {
+      inset-block: auto 0;
+      inset-inline: 0;
+      display: none;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--sp-0-5);
+      inline-size: auto;
+      block-size: var(--tb-h, 48px);
+      padding: 0 var(--sp-2);
+      box-sizing: border-box;
+      border-block-start: 1px solid var(--bd);
+      border-inline-end: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    body.m-tools .dr-tb { display: flex; }
+    .dr-b { flex: 0 0 44px; inline-size: 44px; block-size: 44px; }
+    .dr-sep { flex: 0 0 1px; inline-size: 1px; block-size: var(--sp-6); margin: 0 var(--sp-1); }
+  }
+}
